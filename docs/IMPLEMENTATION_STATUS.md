@@ -10,7 +10,7 @@ This file distinguishes working implementation slices from product goals and moc
 | Files | FolderListModel-based local folder browser and default-app opening | Tabs, split view, bookmarks, search, safe file operations, trash, archives, previews, removable storage |
 | Control Center | Wi-Fi radio, Bluetooth power, and power-profile controls through fixed user-level NetworkManager, bluetoothctl, and powerprofilesctl commands; other service detection remains read-only | Audio device selection, brightness/display controls, persistent settings, service-state notifications, permissions and hardware/session testing |
 | Performance | Live CPU usage, memory use, and home-volume storage metrics | Per-process/GPU/thermal/network metrics, startup manager, power profiles, safe cleanup, reversible Game Mode |
-| App Store | Read-only installed Flatpak inventory | Catalog/search, publisher and permission details, install/update/remove flows, native package-manager integration, rollback |
+| App Store | Installed Flatpak inventory plus asynchronous search and user-level install/update/remove actions for validated application IDs; destructive or download actions require confirmation | Publisher and permission details, native package-manager integration, rollback, richer catalog presentation and device testing |
 | Gaming | Detection of Steam, Gamescope, and GameMode executables | Steam/library integration, Proton metadata, controller configuration, per-game profiles and overlay |
 | Security | Read-only UFW/firewalld status and Flatpak tool detection | Firewall configuration, Flatpak permission management, secure update provenance, encryption and Secure Boot installer work |
 | Recovery | Read-only Snapper snapshot listing when installed/configured | Backup jobs, integrity checks, restore preview and execution, recovery media, boot repair |
@@ -21,6 +21,7 @@ This file distinguishes working implementation slices from product goals and moc
 - services/system/SystemBridge.* reads Linux /proc metrics and filesystem capacity, and runs a small fixed allowlist of read-only status commands.
 - The system bridge does not run as root and does not execute arbitrary user-provided commands.
 - Control Center actions use a fixed allowlist of commands and validated power-profile values. They run as the logged-in user; unavailable tools disable the corresponding controls. A command failure is surfaced in the UI.
+- App Store Flatpak operations run asynchronously through QProcess, use the logged-in user's Flatpak installation, validate application IDs, and never add a remote automatically. Install, update, and uninstall require an explicit confirmation in the UI. Only one Flatpak operation can run at a time.
 - System feature views are accessed from the launcher: Control Center, Performance, App Store, Gaming, Security, and Recovery.
 - Settings choices remain local preview state; they are not persisted to desktop services.
 - Hardware-control toggles in Quick Center remain demonstration state.
