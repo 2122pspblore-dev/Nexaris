@@ -2,6 +2,7 @@
 #include <QObject>
 #include <QVariantMap>
 #include <QTimer>
+#include <QProcess>
 
 class SystemBridge final : public QObject
 {
@@ -12,6 +13,10 @@ public:
     QVariantMap metrics() const;
     Q_INVOKABLE QVariantMap integrations() const;
     Q_INVOKABLE QString flatpakInventory() const;
+    Q_INVOKABLE bool searchFlatpak(const QString &query);
+    Q_INVOKABLE bool installFlatpak(const QString &appId);
+    Q_INVOKABLE bool updateFlatpak(const QString &appId);
+    Q_INVOKABLE bool uninstallFlatpak(const QString &appId);
     Q_INVOKABLE QString firewallStatus() const;
     Q_INVOKABLE QString snapshotStatus() const;
     Q_INVOKABLE bool setWifiEnabled(bool enabled);
@@ -20,9 +25,14 @@ public:
     Q_INVOKABLE void refresh();
 signals:
     void metricsChanged();
+    void flatpakSearchFinished(const QString &output, const QString &error);
+    void flatpakOperationFinished(const QString &operation, bool success, const QString &details);
 private:
     QVariantMap m_metrics;
     QTimer m_timer;
+    QProcess *m_packageProcess = nullptr;
+    QString m_packageOperation;
+    bool startFlatpakProcess(const QStringList &arguments, const QString &operation);
     quint64 m_previousTotal = 0;
     quint64 m_previousIdle = 0;
     double readCpuUsage();
