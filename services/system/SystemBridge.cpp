@@ -185,6 +185,17 @@ bool SystemBridge::renamePath(const QUrl &sourceUrl, const QString &newName)
     return parent.rename(info.fileName(), clean);
 }
 
+QString SystemBridge::processInventory() const
+{
+    if (!commandExists("ps")) return QStringLiteral("The ps utility is not available.");
+    const QString output = runReadOnly(QStandardPaths::findExecutable("ps"),
+        {"-eo", "pid,comm,%cpu,%mem", "--sort=-%cpu", "--no-headers"});
+    if (output == QStringLiteral("Unavailable") || output == QStringLiteral("Timed out") ||
+        output == QStringLiteral("Not available")) return output;
+    const QStringList rows = output.split(QChar(10), Qt::SkipEmptyParts);
+    const QString top = rows.mid(0, 12).join(QChar(10));
+    return top.isEmpty() ? QStringLiteral("No process data returned.") : QStringLiteral("PID   PROCESS   CPU%   MEM%\n") + top;
+}
 QString SystemBridge::flatpakInventory() const
 {
     if (!commandExists("flatpak")) return QStringLiteral("Flatpak is not installed.");
