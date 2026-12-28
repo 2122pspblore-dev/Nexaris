@@ -1,6 +1,7 @@
 #include <QtTest>
 #include <QTemporaryDir>
 #include <QFile>
+#include <QDir>
 #include "SystemBridge.h"
 
 class SystemBridgeTests final : public QObject
