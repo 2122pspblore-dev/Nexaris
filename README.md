@@ -2,38 +2,47 @@
 
 **A new standard of computing.**
 
-Nexaris is a next-generation hybrid Linux operating system focused on premium design, powerful functionality, and a seamless desktop experience. It pairs the maturity of the Linux ecosystem with a purpose-built Qt/QML desktop shell, thoughtful system integration, and a cohesive application experience.
+Nexaris is a premium hybrid Linux operating system focused on thoughtful design, dependable system integration, and a cohesive desktop experience. It combines the Linux ecosystem with a purpose-built Qt/QML desktop shell and first-party applications.
 
-> **Status:** Alpha 0.2 — desktop shell prototype in active development.
+> **Status:** Alpha 0.2 — desktop shell prototype in active development. The broader feature set below is the product scope, not a claim that every subsystem is already implemented.
 
-## Vision
+## Product goals
 
-Nexaris aims to feel familiar from the first boot while offering a distinctive, polished environment:
+1. A polished desktop with launcher, taskbar, Quick Center, widgets, workspaces, and proper window management.
+2. **Nexaris Files:** tabs, split view, search, previews, bookmarks, and safe file operations.
+3. **Nexaris Control Center:** display, audio, network, Bluetooth, power, accounts, accessibility, and privacy settings.
+4. **Performance Engine:** resource monitoring, startup management, reversible power profiles, and safe cleanup.
+5. **App Store:** Flatpak and native package discovery, installation, updates, and removal with clear source information.
+6. **Gaming:** Steam/Proton discovery, optional Gamescope, controller configuration, and per-game settings.
+7. **Security:** least privilege, application permissions, firewall integration, trusted updates, and encryption options.
+8. **Recovery:** snapshots, backups, restore workflows, recovery media, and boot repair.
 
-- A desktop with shortcuts, a bottom taskbar, and a familiar application launcher.
-- A translucent Start Menu with favorites, recent apps, and application search.
-- A floating Quick Center for connectivity, sound, brightness, and notifications.
-- A cohesive suite of first-party applications.
-- Linux compatibility and established system components underneath.
+## No AI — by design
+
+Nexaris will not ship an AI assistant, chatbot, agent, AI search, AI troubleshooting, local model, cloud model, AI API integration, or background AI service. Doge AI remains a separate project and is not part of Nexaris.
 
 ## Architecture
 
 | Layer | Technology | Responsibility |
 |---|---|---|
+| Platform | Arch Linux (initial target) | Kernel, drivers, packages, base services |
+| Session/compositor | Wayland + KWin | Windows, compositing, workspaces, displays |
 | Desktop shell | Qt 6 / QML | Desktop, taskbar, launcher, Quick Center |
-| Shell services | C++ / D-Bus (planned) | System state, notifications, app integration |
-| Window management | KWin | Wayland compositor and window management |
-| Platform | Arch Linux (initial target) | Kernel, drivers, packages |
+| Applications | Qt 6 / C++ | Files, settings, performance, app store |
+| Integration | C++ / D-Bus | Adapters to established Linux services |
+| Build | CMake | Reproducible project builds |
 
-Nexaris is a hybrid project: it does not attempt to replace the Linux kernel or reinvent hardware support. It builds a distinct desktop and system experience on a proven foundation.
+Nexaris does not replace the Linux kernel or reinvent hardware support. It uses established platform components and adds a distinct desktop and application experience.
 
 ## Repository layout
 
 - `shell/` — Qt/QML desktop shell
 - `applications/` — first-party desktop applications
-- `services/` — system integration services
+- `services/` — system integration adapters
 - `assets/` — icons, wallpapers, and visual resources
-- `docs/` — architecture and development notes
+- `docs/FEATURES.md` — full product feature contract
+- `docs/IMPLEMENTATION_PLAN.md` — phased delivery plan
+- `docs/ARCHITECTURE.md` — system boundaries and architecture
 
 ## Build the desktop prototype
 
@@ -48,27 +57,7 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The prototype is designed to run as a normal desktop application for development and testing. The launcher search, panel toggles, sliders, and window controls currently demonstrate shell-side interactions; hardware controls, real application launching, and Wayland session integration are not connected yet. Integration as a Wayland desktop shell comes after the UI and platform services are validated.
-
-## Roadmap
-
-- [x] Establish project identity and hybrid architecture
-- [x] Create the initial Qt/QML desktop foundation
-- [x] Add searchable application launcher and interactive desktop controls
-- [x] Add taskbar app selection and prototype window interactions
-- [ ] Connect application entries to real installed applications
-- [ ] Integrate KWin/Wayland session behavior
-- [ ] Build Files, Settings, and System Monitor
-- [ ] Implement Quick Center system controls
-- [ ] Produce a bootable Nexaris image
-
-## Project principles
-
-1. Make the interface coherent, not merely decorative.
-2. Prefer working interactions over static mockups.
-3. Keep the shell modular and maintainable.
-4. Use established Linux infrastructure where it makes sense.
-5. Test in a virtual machine before targeting physical hardware.
+The current shell remains a prototype. Launcher entries, panel controls, sliders, and window controls are not all connected to real system services. See the implementation plan for the work required to turn each product area into a tested system feature.
 
 ## License
 
