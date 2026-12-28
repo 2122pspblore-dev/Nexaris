@@ -6,14 +6,21 @@ Item {
     id: window
     property string appName: "Application"
     signal closed()
-    width: 650
-    height: 430
+    property bool maximized: false
+    property real restoreX: 0
+    property real restoreY: 0
+    property real restoreWidth: 680
+    property real restoreHeight: 460
+    width: maximized ? parent.width - 36 : restoreWidth
+    height: maximized ? parent.height - 100 : restoreHeight
+    x: maximized ? 18 : restoreX
+    y: maximized ? 18 : restoreY
 
     Rectangle {
         anchors.fill: parent
-        radius: 18
-        color: "#f0181d26"
-        border.color: "#77ffffff"
+        radius: 16
+        color: "#f0192029"
+        border.color: "#55ffffff"
     }
 
     ColumnLayout {
@@ -22,28 +29,33 @@ Item {
         Rectangle {
             Layout.fillWidth: true
             height: 48
-            color: "#22101820"
-            radius: 18
+            color: "#18232e"
+            radius: 16
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 18
-                anchors.rightMargin: 12
-                Text { text: window.appName; color: "#f4f6fa"; font.pixelSize: 14; font.bold: true }
+                anchors.leftMargin: 17
+                anchors.rightMargin: 10
+                Label { text: window.appName; color: "#eef2f6"; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Item { Layout.fillWidth: true }
-                Button { text: "—" }
-                Button { text: "□" }
-                Button { text: "×"; onClicked: window.closed() }
+                ToolButton { text: "—"; onClicked: window.visible = false }
+                ToolButton { text: window.maximized ? "❐" : "□"; onClicked: window.maximized = !window.maximized }
+                ToolButton { text: "×"; onClicked: window.closed() }
+            }
+            DragHandler {
+                target: window
+                enabled: !window.maximized
+                onActiveChanged: if (active) window.z = 20
             }
         }
+        Rectangle { Layout.fillWidth: true; height: 1; color: "#25ffffff" }
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Text {
+            Column {
                 anchors.centerIn: parent
-                text: window.appName + "\n\nNexaris application prototype"
-                color: "#e8edf4"
-                horizontalAlignment: Text.AlignHCenter
-                font.pixelSize: 18
+                spacing: 8
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: window.appName; color: "#e9edf2"; font.pixelSize: 20; font.weight: Font.Medium }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: "This application is part of the Nexaris desktop preview."; color: "#9ba8b6"; font.pixelSize: 11 }
             }
         }
     }
