@@ -26,11 +26,16 @@ qt_add_qml_module(nexaris-shell
         shell/components/StartMenu.qml
         shell/components/QuickCenter.qml
         shell/components/AppWindow.qml
-        applications/files/FilesView.qml\n        applications/settings/SettingsView.qml\n        applications/calculator/CalculatorView.qml\n        applications/gallery/GalleryView.qml
+        applications/files/FilesView.qml
+        applications/settings/SettingsView.qml
+        applications/calculator/CalculatorView.qml
+        applications/gallery/GalleryView.qml
         applications/system/SystemToolsView.qml
 )
 
-target_include_directories(nexaris-shell PRIVATE services/system)\n\ntarget_link_libraries(nexaris-shell PRIVATE
+target_include_directories(nexaris-shell PRIVATE services/system)
+
+target_link_libraries(nexaris-shell PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
 )
