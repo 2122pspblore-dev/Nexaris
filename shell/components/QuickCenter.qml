@@ -48,6 +48,10 @@ Item {
         Label { Layout.fillWidth: true; text: panel.actionMessage; color: "#d5b98e"; font.pixelSize: 9; wrapMode: Text.WordWrap }
         Button { Layout.fillWidth: true; text: "Open Control Center"; onClicked: panel.appRequested("Control Center") }
         Item { Layout.fillHeight: true }
-        RowLayout { Label { text: panel.dateText; color: "#a0acb9"; font.pixelSize: 10 }; Item { Layout.fillWidth: true }; Label { text: "Nexaris Alpha 0.4"; color: "#788695"; font.pixelSize: 9 } }
+        RowLayout {
+            Label { text: panel.dateText; color: "#a0acb9"; font.pixelSize: 10 }
+            Item { Layout.fillWidth: true }
+            Label { text: "Nexaris Alpha 0.4"; color: "#788695"; font.pixelSize: 9 }
+        }
     }
 }
