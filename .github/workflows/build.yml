@@ -19,6 +19,8 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build --parallel 2
+      - name: Inspect embedded QML resource paths
+        run: strings ./build/nexaris-shell | grep -E 'Main.qml|Main_qml|Nexaris' | head -40 || true
       - name: Offscreen startup smoke test
         run: |
           set +e
