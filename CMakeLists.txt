@@ -32,7 +32,8 @@ qt_add_qml_module(nexaris-shell
         applications/settings/SettingsView.qml
         applications/calculator/CalculatorView.qml
         applications/gallery/GalleryView.qml
-        applications/system/SystemToolsView.qml\n        applications/system/ProductivityView.qml
+        applications/system/SystemToolsView.qml
+        applications/system/ProductivityView.qml
 )
 
 target_include_directories(nexaris-shell PRIVATE services/system)
