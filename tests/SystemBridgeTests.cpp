@@ -40,6 +40,15 @@ private slots:
         QVERIFY(!QFile::exists(temp.filePath(QStringLiteral("before.txt"))));
     }
 
+    void rejectsOutOfRangeHardwareControls()
+    {
+        SystemBridge bridge;
+        QVERIFY(!bridge.setAudioVolume(-1));
+        QVERIFY(!bridge.setAudioVolume(101));
+        QVERIFY(!bridge.setBrightnessPercent(0));
+        QVERIFY(!bridge.setBrightnessPercent(101));
+    }
+
     void rejectsRenameTraversal()
     {
         QTemporaryDir temp;
