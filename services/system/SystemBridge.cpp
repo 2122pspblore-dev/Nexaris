@@ -185,6 +185,47 @@ bool SystemBridge::renamePath(const QUrl &sourceUrl, const QString &newName)
     return parent.rename(info.fileName(), clean);
 }
 
+QString SystemBridge::steamLibraryInventory() const
+{
+    const QString home = QDir::homePath();
+    QStringList roots = {
+        home + QStringLiteral("/.steam/steam"),
+        home + QStringLiteral("/.local/share/Steam"),
+        home + QStringLiteral("/.var/app/com.valvesoftware.Steam/.local/share/Steam")
+    };
+    const QStringList candidates = roots;
+    const QRegularExpression pathPattern(QStringLiteral("\\\"path\\\"\\s+\\\"([^\\\"]+)\\\""));
+    for (const QString &root : candidates) {
+        QFile libraries(root + QStringLiteral("/steamapps/libraryfolders.vdf"));
+        if (!libraries.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
+        QTextStream stream(&libraries);
+        while (!stream.atEnd()) {
+            const auto match = pathPattern.match(stream.readLine());
+            if (match.hasMatch() && match.captured(1).startsWith('/')) roots.append(QDir::cleanPath(match.captured(1)));
+        }
+    }
+    roots.removeDuplicates();
+    QStringList games;
+    const QRegularExpression idPattern(QStringLiteral("\\\"appid\\\"\\s+\\\"([0-9]+)\\\""));
+    const QRegularExpression namePattern(QStringLiteral("\\\"name\\\"\\s+\\\"([^\\\"]+)\\\""));
+    for (const QString &root : roots) {
+        QDir apps(root + QStringLiteral("/steamapps"));
+        const QStringList manifests = apps.entryList({QStringLiteral("appmanifest_*.acf")}, QDir::Files, QDir::Name);
+        for (const QString &manifest : manifests) {
+            QFile file(apps.filePath(manifest));
+            if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) continue;
+            const QString data = QString::fromUtf8(file.readAll());
+            const auto id = idPattern.match(data);
+            const auto name = namePattern.match(data);
+            if (id.hasMatch() && name.hasMatch()) games.append(name.captured(1) + QStringLiteral(" (AppID ") + id.captured(1) + QStringLiteral(")"));
+            if (games.size() >= 30) break;
+        }
+        if (games.size() >= 30) break;
+    }
+    if (games.isEmpty()) return QStringLiteral("No Steam library games found. Steam may be missing, unconfigured, or contain no installed games.");
+    return QStringLiteral("Installed Steam games (first 30):\\n") + games.join(QChar(10));
+}
+
 QString SystemBridge::processInventory() const
 {
     if (!commandExists("ps")) return QStringLiteral("The ps utility is not available.");
