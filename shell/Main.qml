@@ -119,6 +119,7 @@ ApplicationWindow {
         anchors.topMargin: 12
         visible: root.quickCenterOpen
         onDismissed: root.quickCenterOpen = false
+        onAppRequested: function(appName) { root.activeApp = appName; root.quickCenterOpen = false }
     }
 
     AppWindow {
