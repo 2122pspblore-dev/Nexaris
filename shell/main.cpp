@@ -17,7 +17,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     SystemBridge systemBridge;
     engine.rootContext()->setContextProperty("SystemBridge", &systemBridge);
-    const QUrl mainUrl(u"qrc:/qt/qml/Nexaris/shell/Main.qml"_qs);
+    const QUrl mainUrl(u"qrc:/qt/qml/Nexaris/Main.qml"_qs);
 
     QObject::connect(
         &engine,
