@@ -56,7 +56,7 @@ Item {
         Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            sourceComponent: window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : systemApps.indexOf(window.appName) >= 0 ? systemToolsComponent : placeholderComponent
+            sourceComponent: window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : systemApps.indexOf(window.appName) >= 0 ? systemToolsComponent : productivityApps.indexOf(window.appName) >= 0 ? productivityComponent : placeholderComponent
         }
     }
 
@@ -76,7 +76,7 @@ Item {
         id: galleryComponent
         GalleryView { }
     }
-    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]
+    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]\n    property var productivityApps: ["Update Center", "Device Manager", "Network Manager", "Power Manager", "Clipboard History", "Screenshot Studio", "Archive Manager", "Terminal", "Disk Manager", "System Information", "Controller Manager", "Backup Center", "Firewall Manager", "Accessibility Center", "Compatibility Center", "Virtual Desktops", "Window Management", "Theme Manager"]
     Component {
         id: systemToolsComponent
         SystemToolsView { appName: window.appName }
