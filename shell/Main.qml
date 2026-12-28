@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 
 ApplicationWindow {
     id: root
@@ -17,47 +16,36 @@ ApplicationWindow {
     property string activeApp: ""
     property var pinnedApps: [
         { name: "Files", glyph: "▰", color: "#e8b85c" },
-        { name: "Browser", glyph: "◉", color: "#e58b72" },
-        { name: "Settings", glyph: "⚙", color: "#aab8cc" },
-        { name: "Calculator", glyph: "▦", color: "#82b7d8" },
-        { name: "System Monitor", glyph: "⌁", color: "#83c7a5" }
+        { name: "Browser", glyph: "◎", color: "#d9a18d" },
+        { name: "Settings", glyph: "⚙", color: "#b8c4d0" },
+        { name: "Calculator", glyph: "▦", color: "#8ebbd1" },
+        { name: "System Monitor", glyph: "⌁", color: "#91bca7" }
     ]
 
-    // Atmospheric wallpaper gradient; replaceable with a user-selected image.
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#29384a" }
-            GradientStop { position: 0.48; color: "#65717b" }
-            GradientStop { position: 1.0; color: "#1c2928" }
+            GradientStop { position: 0.0; color: "#273746" }
+            GradientStop { position: 0.52; color: "#56636b" }
+            GradientStop { position: 1.0; color: "#202d2c" }
         }
     }
 
-    Image {
-        anchors.fill: parent
-        source: ""
-        fillMode: Image.PreserveAspectCrop
-        visible: false
-    }
-
-    // Soft ambient highlights add depth without requiring external assets.
     Rectangle {
-        width: parent.width * 0.7
-        height: parent.height * 0.6
-        x: parent.width * 0.18
-        y: parent.height * 0.16
+        width: parent.width * 0.62
+        height: parent.height * 0.52
+        x: parent.width * 0.24
+        y: parent.height * 0.18
         radius: width / 2
-        color: "#d9a879"
-        opacity: 0.10
-        layer.enabled: true
+        color: "#d5b08c"
+        opacity: 0.075
     }
 
     Column {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.margins: 28
-        spacing: 20
-
+        spacing: 17
         Repeater {
             model: root.pinnedApps
             delegate: Item {
@@ -67,23 +55,12 @@ ApplicationWindow {
                     anchors.centerIn: parent
                     spacing: 7
                     Rectangle {
-                        width: 48; height: 48; radius: 14
-                        color: "#dce5ef"
-                        opacity: 0.94
+                        width: 47; height: 47; radius: 13
+                        color: "#e5eaf0"
                         anchors.horizontalCenter: parent.horizontalCenter
-                        Text {
-                            anchors.centerIn: parent
-                            text: modelData.glyph
-                            color: modelData.color
-                            font.pixelSize: 25
-                        }
+                        Label { anchors.centerIn: parent; text: modelData.glyph; color: modelData.color; font.pixelSize: 23 }
                     }
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: modelData.name
-                        color: "#f4f6fa"
-                        font.pixelSize: 12
-                    }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: "#f3f5f7"; font.pixelSize: 11 }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -110,11 +87,14 @@ ApplicationWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottomMargin: 12
         apps: root.pinnedApps
+        activeApp: root.activeApp
         onStartRequested: {
             root.startMenuOpen = !root.startMenuOpen
             root.quickCenterOpen = false
         }
-        onAppRequested: function(appName) { root.activeApp = appName }
+        onAppRequested: function(appName) {
+            root.activeApp = root.activeApp === appName ? "" : appName
+        }
     }
 
     StartMenu {
@@ -142,16 +122,24 @@ ApplicationWindow {
     }
 
     AppWindow {
-        anchors.centerIn: parent
+        id: activeWindow
+        x: 260
+        y: 135
         visible: root.activeApp !== ""
         appName: root.activeApp
         onClosed: root.activeApp = ""
     }
 
-    MouseArea {
-        anchors.fill: parent
-        z: -1
-        onClicked: {
+    Shortcut {
+        sequence: "Meta"
+        onActivated: {
+            root.startMenuOpen = !root.startMenuOpen
+            root.quickCenterOpen = false
+        }
+    }
+    Shortcut {
+        sequence: "Escape"
+        onActivated: {
             root.startMenuOpen = false
             root.quickCenterOpen = false
         }
