@@ -3,7 +3,7 @@
 #include <QQuickStyle>
 #include <QUrl>
 #include <QQmlContext>
-#include "../../services/system/SystemBridge.h"
+#include "SystemBridge.h"
 
 int main(int argc, char *argv[])
 {
