@@ -18,6 +18,7 @@ Item {
         if (appName === "App Store") report = SystemBridge.flatpakInventory()
         else if (appName === "Security") report = SystemBridge.firewallStatus()
         else if (appName === "Recovery") report = SystemBridge.snapshotStatus()
+        else if (appName === "Performance") report = SystemBridge.processInventory()
         else report = ""
     }
     Component.onCompleted: refreshReport()
@@ -209,6 +210,17 @@ Item {
                 }
                 Rectangle {
                     Layout.fillWidth: true
+                    Layout.preferredHeight: Math.max(130, processText.implicitHeight + 48)
+                    visible: toolsView.appName === "Performance"
+                    radius: 9; color: "#1a2531"; border.color: "#293746"
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 12; spacing: 7
+                        Label { text: "Top processes by CPU"; color: "#dce4eb"; font.pixelSize: 11; font.weight: Font.DemiBold }
+                        Label { id: processText; Layout.fillWidth: true; text: toolsView.report.length ? toolsView.report : "No process data available."; color: "#93a1af"; font.pixelSize: 10; font.family: "monospace"; wrapMode: Text.NoWrap }
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
                     Layout.preferredHeight: Math.max(96, reportText.implicitHeight + 28)
                     radius: 9; color: "#1a2531"; border.color: "#293746"
                     visible: toolsView.appName === "App Store" || toolsView.appName === "Security" || toolsView.appName === "Recovery"
@@ -242,7 +254,7 @@ Item {
                                   toolsView.appName === "Security" ? "Firewall reporting is read-only. Policy editing, Flatpak permission management, and encryption setup are not wired yet." :
                                   toolsView.appName === "Gaming" ? "Detection only. Steam library management, controller configuration, Proton metadata, and per-game profiles remain future work." :
                                   toolsView.appName === "Control Center" ? "Service detection only. Hardware controls will be enabled after safe D-Bus/service adapters and device testing are added." :
-                                  "CPU, memory, and home-volume metrics are read-only. Per-process/GPU/thermal/network views, startup management, cleanup previews, and reversible Game Mode are not yet wired."
+                                  "CPU, memory, home-volume metrics, and a read-only top-process list are available. GPU/thermal/network views, startup management, cleanup previews, and reversible Game Mode are not yet wired."
                             color: "#8f9eac"; font.pixelSize: 9; wrapMode: Text.WordWrap
                         }
                     }
