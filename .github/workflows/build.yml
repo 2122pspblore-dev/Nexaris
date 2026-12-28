@@ -19,3 +19,10 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build --parallel 2
+      - name: Offscreen startup smoke test
+        run: |
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout 8s ./build/nexaris-shell
+          result=$?
+          if [ "$result" -eq 124 ]; then exit 0; fi
+          exit "$result"
