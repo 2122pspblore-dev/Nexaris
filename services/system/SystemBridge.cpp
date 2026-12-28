@@ -166,6 +166,62 @@ QString SystemBridge::flatpakInventory() const
     return runReadOnly(QStandardPaths::findExecutable("flatpak"), {"list", "--app", "--columns=application,name,version"});
 }
 
+bool SystemBridge::startFlatpakProcess(const QStringList &arguments, const QString &operation)
+{
+    if (!commandExists("flatpak") || m_packageProcess) return false;
+    m_packageProcess = new QProcess(this);
+    m_packageOperation = operation;
+    m_packageProcess->setProgram(QStandardPaths::findExecutable("flatpak"));
+    m_packageProcess->setArguments(arguments);
+    connect(m_packageProcess, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this, [this](int code, QProcess::ExitStatus status) {
+        const QString output = QString::fromLocal8Bit(m_packageProcess->readAllStandardOutput()).trimmed();
+        const QString error = QString::fromLocal8Bit(m_packageProcess->readAllStandardError()).trimmed();
+        const QString op = m_packageOperation;
+        const bool success = status == QProcess::NormalExit && code == 0;
+        m_packageProcess->deleteLater(); m_packageProcess = nullptr; m_packageOperation.clear();
+        if (op == QStringLiteral("search")) emit flatpakSearchFinished(output, success ? QString() : error);
+        else emit flatpakOperationFinished(op, success, (success ? output : error).left(1600));
+        if (success && op != QStringLiteral("search")) refresh();
+    });
+    connect(m_packageProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError) {
+        if (!m_packageProcess || m_packageProcess->state() != QProcess::NotRunning) return;
+        const QString op = m_packageOperation;
+        m_packageProcess->deleteLater(); m_packageProcess = nullptr; m_packageOperation.clear();
+        if (op == QStringLiteral("search")) emit flatpakSearchFinished(QString(), QStringLiteral("Could not start Flatpak."));
+        else emit flatpakOperationFinished(op, false, QStringLiteral("Could not start Flatpak."));
+    });
+    m_packageProcess->start();
+    return true;
+}
+
+bool SystemBridge::searchFlatpak(const QString &query)
+{
+    const QString q = query.trimmed();
+    if (q.size() < 2 || q.size() > 80 || q.contains(QRegularExpression("[\\r\\n]"))) return false;
+    return startFlatpakProcess({"search", "--columns=application,name,description,version,branch,remotes", q}, QStringLiteral("search"));
+}
+
+bool SystemBridge::installFlatpak(const QString &appId)
+{
+    static const QRegularExpression id("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$");
+    if (!id.match(appId).hasMatch()) return false;
+    return startFlatpakProcess({"install", "--user", "--noninteractive", appId}, QStringLiteral("install"));
+}
+
+bool SystemBridge::updateFlatpak(const QString &appId)
+{
+    static const QRegularExpression id("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$");
+    if (!id.match(appId).hasMatch()) return false;
+    return startFlatpakProcess({"update", "--user", "--noninteractive", appId}, QStringLiteral("update"));
+}
+
+bool SystemBridge::uninstallFlatpak(const QString &appId)
+{
+    static const QRegularExpression id("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$");
+    if (!id.match(appId).hasMatch()) return false;
+    return startFlatpakProcess({"uninstall", "--user", "--noninteractive", appId}, QStringLiteral("uninstall"));
+}
+
 QString SystemBridge::firewallStatus() const
 {
     if (commandExists("ufw"))
