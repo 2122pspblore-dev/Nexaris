@@ -6,70 +6,133 @@ Item {
     id: menu
     signal appRequested(string appName)
     signal dismissed()
-    width: 360
-    height: 500
+    width: 390
+    height: 540
+
+    property var applications: [
+        { name: "Files", category: "Utilities", glyph: "▰", detail: "Browse files and folders" },
+        { name: "Browser", category: "Internet", glyph: "◎", detail: "Browse the web" },
+        { name: "Settings", category: "System", glyph: "⚙", detail: "Personalize Nexaris" },
+        { name: "Gallery", category: "Media", glyph: "▧", detail: "View images" },
+        { name: "Calculator", category: "Utilities", glyph: "▦", detail: "Quick calculations" },
+        { name: "Terminal", category: "System", glyph: ">_", detail: "Command line" },
+        { name: "System Monitor", category: "System", glyph: "⌁", detail: "View system activity" },
+        { name: "Music", category: "Media", glyph: "♫", detail: "Your music library" }
+    ]
+    property string query: ""
 
     Rectangle {
         anchors.fill: parent
         radius: 22
-        color: "#ed171c25"
-        border.color: "#66ffffff"
+        color: "#f0192029"
+        border.color: "#43ffffff"
     }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 22
-        spacing: 15
+        spacing: 16
 
-        TextField {
-            Layout.fillWidth: true
-            placeholderText: "Search apps and settings"
-            color: "#f4f6fa"
-            placeholderTextColor: "#aab4c2"
-            background: Rectangle { radius: 12; color: "#27ffffff"; border.color: "#44ffffff" }
-        }
-
-        Text { text: "FAVORITES"; color: "#9eacbd"; font.pixelSize: 10; font.bold: true }
-        GridLayout {
-            Layout.fillWidth: true
-            columns: 3
-            rowSpacing: 12
-            columnSpacing: 10
-            Repeater {
-                model: ["Files", "Browser", "Settings", "Gallery", "Calculator", "Terminal"]
-                delegate: Item {
-                    Layout.preferredWidth: 94
-                    Layout.preferredHeight: 82
-                    Column {
-                        anchors.centerIn: parent
-                        spacing: 7
-                        Rectangle {
-                            width: 42; height: 42; radius: 13
-                            color: "#35ffffff"
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            Text { anchors.centerIn: parent; text: "✦"; color: "#f2b36d"; font.pixelSize: 20 }
-                        }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData; color: "#edf2f8"; font.pixelSize: 11 }
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: menu.appRequested(modelData) }
-                }
-            }
-        }
-
-        Item { Layout.fillHeight: true }
-        Rectangle { Layout.fillWidth: true; height: 1; color: "#33ffffff" }
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Nexaris"; color: "#eef2f7"; font.pixelSize: 13; font.bold: true }
-            Item { Layout.fillWidth: true }
-            Button {
-                text: "Settings"
-                onClicked: menu.appRequested("Settings")
+            ColumnLayout {
+                spacing: 2
+                Label { text: "Applications"; color: "#f1f3f6"; font.pixelSize: 19; font.weight: Font.DemiBold }
+                Label { text: "Your workspace"; color: "#929eac"; font.pixelSize: 11 }
             }
-            Button {
-                text: "Power"
-                onClicked: menu.appRequested("Power")
+            Item { Layout.fillWidth: true }
+            ToolButton {
+                text: "×"
+                onClicked: menu.dismissed()
+                contentItem: Label { text: parent.text; color: "#aeb8c5"; font.pixelSize: 20 }
             }
         }
+
+        TextField {
+            id: searchField
+            Layout.fillWidth: true
+            placeholderText: "Search applications"
+            text: menu.query
+            onTextChanged: menu.query = text
+            selectByMouse: true
+            color: "#f2f4f7"
+            placeholderTextColor: "#8995a4"
+            leftPadding: 40
+            background: Rectangle {
+                radius: 11
+                color: "#252f3b"
+                border.color: searchField.activeFocus ? "#8b9bab" : "#28ffffff"
+            }
+            Label {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: "⌕"
+                color: "#aeb9c6"
+                font.pixelSize: 19
+            }
+        }
+
+        Label { text: menu.query.length ? "SEARCH RESULTS" : "PINNED"; color: "#8794a3"; font.pixelSize: 10; font.weight: Font.DemiBold; font.letterSpacing: 1.2 }
+
+        GridView {
+            id: appGrid
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            cellWidth: 112
+            cellHeight: 100
+            clip: true
+            model: menu.applications.filter(function(app) {
+                return app.name.toLowerCase().indexOf(menu.query.toLowerCase()) !== -1
+                    || app.category.toLowerCase().indexOf(menu.query.toLowerCase()) !== -1
+            })
+            delegate: Item {
+                width: appGrid.cellWidth
+                height: appGrid.cellHeight
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    radius: 12
+                    color: appMouse.containsMouse ? "#253d4b5b" : "transparent"
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Rectangle {
+                        width: 43; height: 43; radius: 13
+                        color: "#34435260"
+                        border.color: "#25ffffff"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        Label { anchors.centerIn: parent; text: modelData.glyph; color: "#e8c49a"; font.pixelSize: 20 }
+                    }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: "#e8edf2"; font.pixelSize: 11 }
+                }
+                MouseArea {
+                    id: appMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: menu.appRequested(modelData.name)
+                }
+                ToolTip.visible: appMouse.containsMouse
+                ToolTip.text: modelData.detail
+                ToolTip.delay: 600
+            }
+        }
+
+        Rectangle { Layout.fillWidth: true; height: 1; color: "#27ffffff" }
+        RowLayout {
+            Layout.fillWidth: true
+            ColumnLayout {
+                spacing: 2
+                Label { text: "Nexaris"; color: "#edf1f5"; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Label { text: "Alpha 0.2 · Local session"; color: "#8592a1"; font.pixelSize: 10 }
+            }
+            Item { Layout.fillWidth: true }
+            ToolButton { text: "Settings"; onClicked: menu.appRequested("Settings") }
+            ToolButton { text: "Power"; onClicked: menu.appRequested("Power") }
+        }
     }
+
+    onVisibleChanged: if (visible) { query = ""; searchField.text = ""; searchField.forceActiveFocus() }
 }
