@@ -48,7 +48,7 @@ Nexaris does not replace the Linux kernel or reinvent hardware support. It uses 
 ## Build the desktop prototype
 
 Requirements:
-- Qt 6.5+ with Quick and Quick Controls
+- Qt 6.4+ with Quick and Quick Controls
 - CMake 3.21+
 - C++17 compiler
 
@@ -58,7 +58,7 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The current shell remains a prototype. Nexaris Files has a FolderListModel-based local directory browser; Settings has initial appearance/accessibility/about sections; Calculator supports basic arithmetic; and Gallery browses image files in the Pictures folder. The C++ SystemBridge reports live CPU, memory, and home-volume storage metrics and detects common Linux integration tools. Control Center has initial user-level Wi-Fi radio, Bluetooth power, and power-profile controls through installed Linux service clients, plus detection of other device-service tools; Performance displays live metrics; App Store lists installed Flatpaks and includes search plus confirmed user-level install/update/remove operations against already-configured remotes; Gaming detects Steam/Gamescope/GameMode tools; Security reports firewall status; and Recovery reports Snapper snapshots when configured. These system screens remain early foundations: Control Center can change the supported Wi-Fi, Bluetooth, and power-profile settings, while audio/display controls, firewall configuration, backups, and restore workflows are not yet implemented. Flatpak package actions are asynchronous but have not yet been compiled or runtime-tested. Settings choices are session-local previews, not persistent system settings. Quick Center toggles/sliders remain demo state. No build or runtime test has been performed yet. See the implementation plan for the work required to turn each product area into a tested system feature.
+The current shell remains a prototype. Nexaris Files has a FolderListModel browser with filename filtering, shortcuts to common folders, folder creation, and sibling rename; Settings has initial appearance/accessibility/about sections; Calculator supports basic arithmetic; and Gallery browses image files in Pictures. The C++ SystemBridge reports live CPU, memory, and home-volume storage metrics, a read-only top-process list, and common Linux integration states. Control Center and Quick Center can change supported Wi-Fi radio, Bluetooth power, and power profiles through installed Linux service clients. App Store lists installed Flatpaks and includes asynchronous search plus confirmed user-level install/update/remove operations against already-configured remotes. Gaming detects Steam/Gamescope/GameMode tools; Security reports firewall status; Recovery reports Snapper snapshots when configured. Still outstanding are KWin-managed independent app windows, advanced Files workflows, audio/display controls, persistent settings, GPU/thermal/network monitoring, startup management, native package support, full Steam/controller integration, firewall and Flatpak permission management, and backup/restore tooling. The Qt 6.4.2 Linux CI compile has passed on an earlier revision, but the offscreen startup test exposed an embedded QML resource-path issue; the corrected path and latest UI changes are being re-tested. No full runtime or hardware validation has passed yet. See docs/IMPLEMENTATION_STATUS.md for the current, honest feature breakdown.
 
 ## License
 
