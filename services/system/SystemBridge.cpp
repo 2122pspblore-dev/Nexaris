@@ -112,6 +112,8 @@ QVariantMap SystemBridge::integrations() const
     if (commandExists("powerprofilesctl"))
         result.insert("powerProfile", runReadOnly(QStandardPaths::findExecutable("powerprofilesctl"), {"get"}).trimmed());
     else result.insert("powerProfile", QStringLiteral("unavailable"));
+    result.insert("audioAvailable", commandExists("wpctl"));
+    result.insert("brightnessAvailable", commandExists("brightnessctl"));
     result.insert("session", qEnvironmentVariable("XDG_SESSION_TYPE", "unknown"));
     result.insert("desktop", qEnvironmentVariable("XDG_CURRENT_DESKTOP", "unknown"));
     return result;
@@ -224,6 +226,103 @@ QString SystemBridge::steamLibraryInventory() const
     }
     if (games.isEmpty()) return QStringLiteral("No Steam library games found. Steam may be missing, unconfigured, or contain no installed games.");
     return QStringLiteral("Installed Steam games (first 30):\\n") + games.join(QChar(10));
+}
+
+QVariantMap SystemBridge::audioStatus() const
+{
+    QVariantMap result;
+    result.insert("available", commandExists("wpctl"));
+    result.insert("volumePercent", -1);
+    result.insert("muted", false);
+    if (!commandExists("wpctl")) {
+        result.insert("message", QStringLiteral("PipeWire's wpctl utility is unavailable."));
+        return result;
+    }
+    const QString output = runReadOnly(QStandardPaths::findExecutable("wpctl"),
+                                       {"get-volume", "@DEFAULT_AUDIO_SINK@"});
+    static const QRegularExpression volumePattern(QStringLiteral("Volume:\\s*([0-9]+(?:\\.[0-9]+)?)(?:\\s+\\[(MUTED)\\])?"));
+    const auto match = volumePattern.match(output);
+    if (!match.hasMatch()) {
+        result.insert("message", output.left(240));
+        return result;
+    }
+    result.insert("volumePercent", qBound(0, qRound(match.captured(1).toDouble() * 100.0), 150));
+    result.insert("muted", !match.captured(2).isEmpty());
+    result.insert("message", QStringLiteral("Default PipeWire audio sink"));
+    return result;
+}
+
+QVariantMap SystemBridge::brightnessStatus() const
+{
+    QVariantMap result;
+    result.insert("available", commandExists("brightnessctl"));
+    result.insert("percent", -1);
+    if (!commandExists("brightnessctl")) {
+        result.insert("message", QStringLiteral("brightnessctl is unavailable."));
+        return result;
+    }
+    const QString output = runReadOnly(QStandardPaths::findExecutable("brightnessctl"), {"-m"});
+    const QStringList fields = output.split(',');
+    if (fields.size() < 5) {
+        result.insert("message", output.left(240));
+        return result;
+    }
+    QString percent = fields.at(4).trimmed();
+    percent.remove('%');
+    bool ok = false;
+    const int value = percent.toInt(&ok);
+    if (ok) result.insert("percent", qBound(0, value, 100));
+    result.insert("device", fields.at(0).left(80));
+    result.insert("message", ok ? QStringLiteral("Detected backlight device") : output.left(240));
+    return result;
+}
+
+bool SystemBridge::setAudioVolume(int percent)
+{
+    if (percent < 0 || percent > 100 || !commandExists("wpctl")) return false;
+    return runUserCommand(QStandardPaths::findExecutable("wpctl"),
+                          {"set-volume", "@DEFAULT_AUDIO_SINK@", QString::number(percent / 100.0, 'f', 2)});
+}
+
+bool SystemBridge::setAudioMuted(bool muted)
+{
+    if (!commandExists("wpctl")) return false;
+    return runUserCommand(QStandardPaths::findExecutable("wpctl"),
+                          {"set-mute", "@DEFAULT_AUDIO_SINK@", muted ? "1" : "0"});
+}
+
+bool SystemBridge::setBrightnessPercent(int percent)
+{
+    if (percent < 1 || percent > 100 || !commandExists("brightnessctl")) return false;
+    return runUserCommand(QStandardPaths::findExecutable("brightnessctl"),
+                          {"set", QString::number(percent) + "%"});
+}
+
+QString SystemBridge::gpuInventory() const
+{
+    QDir drm(QStringLiteral("/sys/class/drm"));
+    const QStringList cards = drm.entryList({QStringLiteral("card[0-9]*")}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+    QStringList lines;
+    for (const QString &card : cards) {
+        const QString base = drm.filePath(card + QStringLiteral("/device"));
+        QFile vendor(base + QStringLiteral("/vendor"));
+        QFile device(base + QStringLiteral("/device"));
+        if (!vendor.open(QIODevice::ReadOnly) || !device.open(QIODevice::ReadOnly)) continue;
+        const QString vendorId = QString::fromLatin1(vendor.readAll()).trimmed();
+        const QString deviceId = QString::fromLatin1(device.readAll()).trimmed();
+        if (!vendorId.startsWith(QStringLiteral("0x")) || !deviceId.startsWith(QStringLiteral("0x"))) continue;
+        lines.append(card + QStringLiteral(": PCI vendor ") + vendorId + QStringLiteral(", device ") + deviceId);
+    }
+    return lines.isEmpty() ? QStringLiteral("No DRM graphics devices detected through /sys/class/drm.") : lines.join(QChar(10));
+}
+
+QString SystemBridge::controllerInventory() const
+{
+    QDir input(QStringLiteral("/dev/input"));
+    const QStringList devices = input.entryList({QStringLiteral("js*"), QStringLiteral("by-id/*joystick*")}, QDir::System | QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
+    return devices.isEmpty()
+        ? QStringLiteral("No joystick device nodes detected. Controllers may still be exposed through other input interfaces.")
+        : QStringLiteral("Detected joystick device nodes:\\n") + devices.join(QChar(10));
 }
 
 QString SystemBridge::processInventory() const
