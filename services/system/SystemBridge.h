@@ -35,6 +35,10 @@ public:
     Q_INVOKABLE bool setWifiEnabled(bool enabled);
     Q_INVOKABLE bool setBluetoothEnabled(bool enabled);
     Q_INVOKABLE bool setPowerProfile(const QString &profile);
+    Q_INVOKABLE bool launchDesktopTool(const QString &action);
+    Q_INVOKABLE QString diskInventory() const;
+    Q_INVOKABLE QString networkStatus() const;
+    Q_INVOKABLE QString systemInformation() const;
     Q_INVOKABLE void refresh();
 signals:
     void metricsChanged();
