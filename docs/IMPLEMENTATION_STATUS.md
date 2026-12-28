@@ -8,7 +8,7 @@ This file distinguishes working implementation slices from product goals and moc
 |---|---|---|
 | Desktop | Existing Qt/QML desktop prototype with launcher, taskbar, Quick Center, and one app surface | KWin-managed independent windows, real desktop entries, notifications, workspaces, snapping, multi-monitor, accessibility validation |
 | Files | FolderListModel-based local folder browser and default-app opening | Tabs, split view, bookmarks, search, safe file operations, trash, archives, previews, removable storage |
-| Control Center | Read-only detection of NetworkManager, WirePlumber, Bluetooth, brightness, power-profile, and display tools | Real D-Bus/service adapters, device selection, controls, persistence, permissions, error handling |
+| Control Center | Wi-Fi radio, Bluetooth power, and power-profile controls through fixed user-level NetworkManager, bluetoothctl, and powerprofilesctl commands; other service detection remains read-only | Audio device selection, brightness/display controls, persistent settings, service-state notifications, permissions and hardware/session testing |
 | Performance | Live CPU usage, memory use, and home-volume storage metrics | Per-process/GPU/thermal/network metrics, startup manager, power profiles, safe cleanup, reversible Game Mode |
 | App Store | Read-only installed Flatpak inventory | Catalog/search, publisher and permission details, install/update/remove flows, native package-manager integration, rollback |
 | Gaming | Detection of Steam, Gamescope, and GameMode executables | Steam/library integration, Proton metadata, controller configuration, per-game profiles and overlay |
@@ -20,6 +20,7 @@ This file distinguishes working implementation slices from product goals and moc
 
 - services/system/SystemBridge.* reads Linux /proc metrics and filesystem capacity, and runs a small fixed allowlist of read-only status commands.
 - The system bridge does not run as root and does not execute arbitrary user-provided commands.
+- Control Center actions use a fixed allowlist of commands and validated power-profile values. They run as the logged-in user; unavailable tools disable the corresponding controls. A command failure is surfaced in the UI.
 - System feature views are accessed from the launcher: Control Center, Performance, App Store, Gaming, Security, and Recovery.
 - Settings choices remain local preview state; they are not persisted to desktop services.
 - Hardware-control toggles in Quick Center remain demonstration state.
