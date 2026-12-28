@@ -237,12 +237,12 @@ Item {
                         Label { text: "Integration status, not a completion claim"; color: "#e3c49e"; font.pixelSize: 10; font.weight: Font.DemiBold }
                         Label {
                             Layout.fillWidth: true
-                            text: toolsView.appName === "App Store" ? "This first pass lists installed Flatpaks only. Catalog search, installation, updates, and native package transactions are not wired yet." :
+                            text: toolsView.appName === "App Store" ? "Flatpak search and confirmed user-level install, update, and removal are available for configured remotes. Native package support, publisher details, permissions, and rollback are not implemented yet." :
                                   toolsView.appName === "Recovery" ? "This first pass checks Snapper snapshots. Backup scheduling, restore, boot repair, and recovery media are not wired yet." :
                                   toolsView.appName === "Security" ? "Firewall reporting is read-only. Policy editing, Flatpak permission management, and encryption setup are not wired yet." :
                                   toolsView.appName === "Gaming" ? "Detection only. Steam library management, controller configuration, Proton metadata, and per-game profiles remain future work." :
                                   toolsView.appName === "Control Center" ? "Service detection only. Hardware controls will be enabled after safe D-Bus/service adapters and device testing are added." :
-                                  "Metrics are read-only. Startup management, power profiles, cleanup previews, and Game Mode are not yet wired."
+                                  "CPU, memory, and home-volume metrics are read-only. Per-process/GPU/thermal/network views, startup management, cleanup previews, and reversible Game Mode are not yet wired."
                             color: "#8f9eac"; font.pixelSize: 9; wrapMode: Text.WordWrap
                         }
                     }
