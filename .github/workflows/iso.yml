@@ -45,6 +45,7 @@ jobs:
               cp -a /work/packaging/archiso/airootfs/. "$PROFILE/airootfs/"
               install -Dm755 /work/build-iso/nexaris-shell "$PROFILE/airootfs/root/nexaris-shell"
               install -Dm755 /work/packaging/arch/nexaris-update "$PROFILE/airootfs/root/nexaris-update"
+              install -Dm755 /work/packaging/arch/nexaris-compat "$PROFILE/airootfs/root/nexaris-compat"
               install -Dm644 /work/packaging/arch/nexaris-update-check.service "$PROFILE/airootfs/root/nexaris-update-check.service"
               install -Dm644 /work/packaging/arch/nexaris-update-check.timer "$PROFILE/airootfs/root/nexaris-update-check.timer"
               chmod +x "$PROFILE/airootfs/root/customize_airootfs.sh"
