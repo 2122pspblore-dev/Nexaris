@@ -1,0 +1,55 @@
+#include <QtTest>
+#include <QTemporaryDir>
+#include <QFile>
+#include "SystemBridge.h"
+
+class SystemBridgeTests final : public QObject
+{
+    Q_OBJECT
+private slots:
+    void createsDirectory()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        SystemBridge bridge;
+        QVERIFY(bridge.createDirectory(QUrl::fromLocalFile(temp.path()), QStringLiteral("NewFolder")));
+        QVERIFY(QDir(temp.path()).exists(QStringLiteral("NewFolder")));
+    }
+
+    void rejectsTraversalNames()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        SystemBridge bridge;
+        QVERIFY(!bridge.createDirectory(QUrl::fromLocalFile(temp.path()), QStringLiteral("../outside")));
+        QVERIFY(!bridge.createDirectory(QUrl::fromLocalFile(temp.path()), QStringLiteral("nested/name")));
+    }
+
+    void renamesSiblingFile()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QFile original(temp.filePath(QStringLiteral("before.txt")));
+        QVERIFY(original.open(QIODevice::WriteOnly));
+        original.write("test");
+        original.close();
+        SystemBridge bridge;
+        QVERIFY(bridge.renamePath(QUrl::fromLocalFile(original.fileName()), QStringLiteral("after.txt")));
+        QVERIFY(QFile::exists(temp.filePath(QStringLiteral("after.txt"))));
+        QVERIFY(!QFile::exists(temp.filePath(QStringLiteral("before.txt"))));
+    }
+
+    void rejectsRenameTraversal()
+    {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        QFile original(temp.filePath(QStringLiteral("before.txt")));
+        QVERIFY(original.open(QIODevice::WriteOnly));
+        original.close();
+        SystemBridge bridge;
+        QVERIFY(!bridge.renamePath(QUrl::fromLocalFile(original.fileName()), QStringLiteral("../outside.txt")));
+    }
+};
+
+QTEST_GUILESS_MAIN(SystemBridgeTests)
+#include "SystemBridgeTests.moc"
