@@ -480,7 +480,8 @@ bool SystemBridge::launchDesktopTool(const QString &action)
     else if (action == "monitor" || action == "inventory") program = QStandardPaths::findExecutable("plasma-systemmonitor");
     else if (action == "partition") program = QStandardPaths::findExecutable("partitionmanager");
     else if (action == "appearance" || action == "wallpaper") systemSettings("kcm_lookandfeel");
-    else if (action == "accessibility") systemSettings("kcm_access");\n    else if (action == "notifications") systemSettings("kcm_notifications");
+    else if (action == "accessibility") systemSettings("kcm_access");
+    else if (action == "notifications") systemSettings("kcm_notifications");
     else if (action == "kwin" || action == "overview") systemSettings("kcm_kwin_effects");
     else if (action == "updates") {
         program = QStandardPaths::findExecutable("konsole");
