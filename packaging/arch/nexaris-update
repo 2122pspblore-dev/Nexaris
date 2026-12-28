@@ -3,9 +3,6 @@ set -Eeuo pipefail
 
 APP_NAME="Nexaris Update Manager"
 RELEASE_API="https://api.github.com/repos/2122pspblore-dev/Nexaris/releases/latest"
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nexaris"
-mkdir -p "$STATE_DIR"
-
 usage() {
   cat <<'EOF'
 Nexaris Update Manager
