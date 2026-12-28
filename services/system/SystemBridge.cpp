@@ -100,9 +100,64 @@ QVariantMap SystemBridge::integrations() const
                                   "flatpak", "steam", "gamescope", "gamemoderun", "ufw",
                                   "firewall-cmd", "snapper", "rsync", "kscreen-doctor"};
     for (const QString &command : commands) result.insert(command, commandExists(command));
+    if (commandExists("nmcli")) {
+        const QString wifi = runReadOnly(QStandardPaths::findExecutable("nmcli"), {"radio", "wifi"});
+        result.insert("wifiEnabled", wifi.trimmed().compare("enabled", Qt::CaseInsensitive) == 0);
+    } else result.insert("wifiEnabled", false);
+    if (commandExists("bluetoothctl")) {
+        const QString bluetooth = runReadOnly(QStandardPaths::findExecutable("bluetoothctl"), {"show"});
+        result.insert("bluetoothPowered", bluetooth.contains("Powered: yes", Qt::CaseInsensitive));
+    } else result.insert("bluetoothPowered", false);
+    if (commandExists("powerprofilesctl"))
+        result.insert("powerProfile", runReadOnly(QStandardPaths::findExecutable("powerprofilesctl"), {"get"}).trimmed());
+    else result.insert("powerProfile", QStringLiteral("unavailable"));
     result.insert("session", qEnvironmentVariable("XDG_SESSION_TYPE", "unknown"));
     result.insert("desktop", qEnvironmentVariable("XDG_CURRENT_DESKTOP", "unknown"));
     return result;
+}
+
+bool SystemBridge::runUserCommand(const QString &program, const QStringList &arguments) const
+{
+    if (program.isEmpty()) return false;
+    QProcess process;
+    process.setProgram(program);
+    process.setArguments(arguments);
+    process.start();
+    if (!process.waitForStarted(1500)) return false;
+    if (!process.waitForFinished(4000)) {
+        process.kill();
+        process.waitForFinished();
+        return false;
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
+bool SystemBridge::setWifiEnabled(bool enabled)
+{
+    if (!commandExists("nmcli")) return false;
+    const bool ok = runUserCommand(QStandardPaths::findExecutable("nmcli"),
+                                   {"radio", "wifi", enabled ? "on" : "off"});
+    if (ok) refresh();
+    return ok;
+}
+
+bool SystemBridge::setBluetoothEnabled(bool enabled)
+{
+    if (!commandExists("bluetoothctl")) return false;
+    const bool ok = runUserCommand(QStandardPaths::findExecutable("bluetoothctl"),
+                                   {"power", enabled ? "on" : "off"});
+    if (ok) refresh();
+    return ok;
+}
+
+bool SystemBridge::setPowerProfile(const QString &profile)
+{
+    static const QStringList allowed = {"power-saver", "balanced", "performance"};
+    if (!allowed.contains(profile) || !commandExists("powerprofilesctl")) return false;
+    const bool ok = runUserCommand(QStandardPaths::findExecutable("powerprofilesctl"),
+                                   {"set", profile});
+    if (ok) refresh();
+    return ok;
 }
 
 QString SystemBridge::flatpakInventory() const
