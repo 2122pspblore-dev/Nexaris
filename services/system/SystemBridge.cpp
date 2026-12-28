@@ -183,8 +183,8 @@ bool SystemBridge::startFlatpakProcess(const QStringList &arguments, const QStri
         else emit flatpakOperationFinished(op, success, (success ? output : error).left(1600));
         if (success && op != QStringLiteral("search")) refresh();
     });
-    connect(m_packageProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError) {
-        if (!m_packageProcess || m_packageProcess->state() != QProcess::NotRunning) return;
+    connect(m_packageProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart || !m_packageProcess) return;
         const QString op = m_packageOperation;
         m_packageProcess->deleteLater(); m_packageProcess = nullptr; m_packageOperation.clear();
         if (op == QStringLiteral("search")) emit flatpakSearchFinished(QString(), QStringLiteral("Could not start Flatpak."));
