@@ -7,6 +7,7 @@ import Qt.labs.folderlistmodel
 Item {
     id: files
     property url currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
+    property string searchQuery: ""
 
     FolderListModel {
         id: directoryModel
@@ -61,6 +62,23 @@ Item {
             }
         }
 
+        TextField {
+            Layout.fillWidth: true
+            placeholderText: "Filter this folder by name"
+            text: files.searchQuery
+            onTextChanged: files.searchQuery = text
+            selectByMouse: true
+            color: "#edf1f5"
+            background: Rectangle { radius: 8; color: "#202a35"; border.color: "#283744" }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 5
+            Button { text: "Home"; onClicked: files.currentFolder = StandardPaths.writableLocation(StandardPaths.HomeLocation) }
+            Button { text: "Downloads"; onClicked: files.currentFolder = StandardPaths.writableLocation(StandardPaths.DownloadLocation) }
+            Button { text: "Documents"; onClicked: files.currentFolder = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) }
+            Button { text: "Pictures"; onClicked: files.currentFolder = StandardPaths.writableLocation(StandardPaths.PicturesLocation) }
+        }
         RowLayout {
             Layout.fillWidth: true
             Label { text: "Name"; color: "#8f9baa"; font.pixelSize: 10; Layout.fillWidth: true }
@@ -80,7 +98,8 @@ Item {
                 required property url fileURL
                 required property bool fileIsDir
                 width: entries.width
-                height: 42
+                visible: fileName.toLowerCase().indexOf(files.searchQuery.toLowerCase()) !== -1
+                height: visible ? 42 : 0
                 radius: 7
                 color: rowMouse.containsMouse ? "#283b4a58" : "transparent"
                 RowLayout {
@@ -130,7 +149,7 @@ Item {
         }
 
         Label {
-            text: directoryModel.count + " items · Double-click to open"
+            text: files.searchQuery.length ? "Filtering " + directoryModel.count + " entries by name" : directoryModel.count + " items · Double-click to open"
             color: "#7f8c9a"
             font.pixelSize: 10
         }
