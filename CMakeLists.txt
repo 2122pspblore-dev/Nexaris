@@ -43,3 +43,16 @@ target_link_libraries(nexaris-shell PRIVATE
 )
 
 install(TARGETS nexaris-shell RUNTIME DESTINATION bin)
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+    qt_add_executable(nexaris-system-tests
+        tests/SystemBridgeTests.cpp
+        services/system/SystemBridge.cpp
+        services/system/SystemBridge.h
+    )
+    target_include_directories(nexaris-system-tests PRIVATE services/system)
+    target_link_libraries(nexaris-system-tests PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME nexaris-system-tests COMMAND nexaris-system-tests)
+endif()
