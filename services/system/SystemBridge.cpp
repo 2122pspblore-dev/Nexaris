@@ -419,3 +419,106 @@ QString SystemBridge::snapshotStatus() const
     if (!commandExists("snapper")) return QStringLiteral("Snapper is not installed or configured.");
     return runReadOnly(QStandardPaths::findExecutable("snapper"), {"list", "--columns", "number,date,description"});
 }
+
+
+QString SystemBridge::diskInventory() const
+{
+    if (!commandExists("lsblk")) return QStringLiteral("lsblk is not installed.");
+    return runReadOnly(QStandardPaths::findExecutable("lsblk"),
+                       {"--list", "--output", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS"});
+}
+
+QString SystemBridge::networkStatus() const
+{
+    if (!commandExists("nmcli")) return QStringLiteral("NetworkManager's nmcli utility is not installed.");
+    return runReadOnly(QStandardPaths::findExecutable("nmcli"),
+                       {"--terse", "--fields", "DEVICE,TYPE,STATE,CONNECTION", "device", "status"});
+}
+
+QString SystemBridge::systemInformation() const
+{
+    QStringList lines;
+    lines << QStringLiteral("Host: ") + QSysInfo::machineHostName();
+    lines << QStringLiteral("OS: ") + QSysInfo::prettyProductName();
+    lines << QStringLiteral("Kernel: ") + QSysInfo::kernelVersion();
+    lines << QStringLiteral("Architecture: ") + QSysInfo::currentCpuArchitecture();
+    lines << QStringLiteral("Desktop: ") + qEnvironmentVariable("XDG_CURRENT_DESKTOP", "unknown");
+    lines << QStringLiteral("Session: ") + qEnvironmentVariable("XDG_SESSION_TYPE", "unknown");
+    lines << QStringLiteral("Memory: ") + QString::number(m_metrics.value("memoryUsedMb").toULongLong())
+           + QStringLiteral(" / ") + QString::number(m_metrics.value("memoryTotalMb").toULongLong()) + QStringLiteral(" MiB");
+    return lines.join(QChar(10));
+}
+
+bool SystemBridge::launchDesktopTool(const QString &action)
+{
+    // Fixed allowlist only: no arbitrary shell command or user-supplied arguments.
+    QString program;
+    QStringList arguments;
+    auto systemSettings = [&](const QString &module = QString()) {
+        program = QStandardPaths::findExecutable("systemsettings");
+        if (!module.isEmpty()) arguments << module;
+    };
+    if (action == "settings" || action == "clipboard") systemSettings();
+    else if (action == "display") systemSettings("kcm_kscreen");
+    else if (action == "network") {
+        program = QStandardPaths::findExecutable("nm-connection-editor");
+        if (program.isEmpty()) systemSettings("kcm_networkmanagement");
+    }
+    else if (action == "bluetooth") {
+        program = QStandardPaths::findExecutable("blueman-manager");
+        if (program.isEmpty()) systemSettings("kcm_bluetooth");
+    }
+    else if (action == "power") systemSettings("kcm_powerdevil");
+    else if (action == "screenshot") program = QStandardPaths::findExecutable("spectacle");
+    else if (action == "record") {
+        program = QStandardPaths::findExecutable("kooha");
+        if (program.isEmpty()) program = QStandardPaths::findExecutable("obs");
+    }
+    else if (action == "archive") program = QStandardPaths::findExecutable("ark");
+    else if (action == "terminal") program = QStandardPaths::findExecutable("konsole");
+    else if (action == "files") program = QStandardPaths::findExecutable("dolphin");
+    else if (action == "monitor" || action == "inventory") program = QStandardPaths::findExecutable("plasma-systemmonitor");
+    else if (action == "partition") program = QStandardPaths::findExecutable("partitionmanager");
+    else if (action == "appearance" || action == "wallpaper") systemSettings("kcm_lookandfeel");
+    else if (action == "accessibility") systemSettings("kcm_access");
+    else if (action == "kwin" || action == "overview") systemSettings("kcm_kwin_effects");
+    else if (action == "updates") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "nexaris-update" << "check";
+    }
+    else if (action == "compat-detect") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "nexaris-compat" << "detect";
+    }
+    else if (action == "compat-docs" || action == "docs") {
+        program = QStandardPaths::findExecutable("xdg-open");
+        arguments << "https://github.com/2122pspblore-dev/Nexaris/blob/main/docs/COMPATIBILITY.md";
+    }
+    else if (action == "netstatus") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "nmcli" << "device" << "status";
+    }
+    else if (action == "disks") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "lsblk" << "--list" << "--output" << "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS";
+    }
+    else if (action == "recovery") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "snapper" << "list";
+    }
+    else if (action == "firewall") {
+        program = QStandardPaths::findExecutable("konsole");
+        if (QStandardPaths::findExecutable("ufw").isEmpty()) arguments << "-e" << "firewall-cmd" << "--state";
+        else arguments << "-e" << "ufw" << "status";
+    }
+    else if (action == "gaming") {
+        program = QStandardPaths::findExecutable("konsole");
+        arguments << "-e" << "nexaris-compat" << "detect";
+    }
+    else if (action == "control") return false;
+    else if (action == "controller-settings") systemSettings("kcm_input");
+    else return false;
+
+    if (program.isEmpty()) return false;
+    return QProcess::startDetached(program, arguments);
+}
