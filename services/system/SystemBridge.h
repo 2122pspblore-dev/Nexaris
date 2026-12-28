@@ -16,6 +16,7 @@ public:
     Q_INVOKABLE QVariantMap integrations() const;
     Q_INVOKABLE QString flatpakInventory() const;
     Q_INVOKABLE QString processInventory() const;
+    Q_INVOKABLE QString steamLibraryInventory() const;
     Q_INVOKABLE bool createDirectory(const QUrl &folderUrl, const QString &name);
     Q_INVOKABLE bool renamePath(const QUrl &sourceUrl, const QString &newName);
     Q_INVOKABLE bool searchFlatpak(const QString &query);
