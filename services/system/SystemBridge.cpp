@@ -168,7 +168,9 @@ bool SystemBridge::createDirectory(const QUrl &folderUrl, const QString &name)
     const QString clean = name.trimmed();
     if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
         clean.contains('/') || clean.contains(QChar(0x005c)) || clean.contains(QChar::Null)) return false;
+    if (!folderUrl.isLocalFile()) return false;
     const QString folder = folderUrl.toLocalFile();
+    if (folder.isEmpty()) return false;
     QDir directory(folder);
     if (!directory.exists() || directory.exists(clean)) return false;
     return directory.mkdir(clean);
@@ -179,7 +181,9 @@ bool SystemBridge::renamePath(const QUrl &sourceUrl, const QString &newName)
     const QString clean = newName.trimmed();
     if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
         clean.contains('/') || clean.contains(QChar(0x005c)) || clean.contains(QChar::Null)) return false;
+    if (!sourceUrl.isLocalFile()) return false;
     const QString source = sourceUrl.toLocalFile();
+    if (source.isEmpty()) return false;
     const QFileInfo info(source);
     if (!info.exists() || info.fileName().isEmpty()) return false;
     QDir parent(info.absolutePath());
@@ -319,7 +323,10 @@ QString SystemBridge::gpuInventory() const
 QString SystemBridge::controllerInventory() const
 {
     QDir input(QStringLiteral("/dev/input"));
-    const QStringList devices = input.entryList({QStringLiteral("js*"), QStringLiteral("by-id/*joystick*")}, QDir::System | QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
+    QStringList devices = input.entryList({QStringLiteral("js*")}, QDir::System | QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
+    QDir byId(QStringLiteral("/dev/input/by-id"));
+    devices.append(byId.entryList({QStringLiteral("*joystick*"), QStringLiteral("*event-joystick*")}, QDir::System | QDir::Files | QDir::NoDotAndDotDot, QDir::Name));
+    devices.removeDuplicates();
     return devices.isEmpty()
         ? QStringLiteral("No joystick device nodes detected. Controllers may still be exposed through other input interfaces.")
         : QStringLiteral("Detected joystick device nodes:\\n") + devices.join(QChar(10));
