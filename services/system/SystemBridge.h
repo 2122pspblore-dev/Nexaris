@@ -16,6 +16,13 @@ public:
     Q_INVOKABLE QVariantMap integrations() const;
     Q_INVOKABLE QString flatpakInventory() const;
     Q_INVOKABLE QString processInventory() const;
+    Q_INVOKABLE QString gpuInventory() const;
+    Q_INVOKABLE QString controllerInventory() const;
+    Q_INVOKABLE QVariantMap audioStatus() const;
+    Q_INVOKABLE QVariantMap brightnessStatus() const;
+    Q_INVOKABLE bool setAudioVolume(int percent);
+    Q_INVOKABLE bool setAudioMuted(bool muted);
+    Q_INVOKABLE bool setBrightnessPercent(int percent);
     Q_INVOKABLE QString steamLibraryInventory() const;
     Q_INVOKABLE bool createDirectory(const QUrl &folderUrl, const QString &name);
     Q_INVOKABLE bool renamePath(const QUrl &sourceUrl, const QString &newName);
