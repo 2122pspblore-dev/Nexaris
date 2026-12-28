@@ -165,7 +165,7 @@ bool SystemBridge::createDirectory(const QUrl &folderUrl, const QString &name)
 {
     const QString clean = name.trimmed();
     if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
-        clean.contains('/') || clean.contains('\\') || clean.contains(QChar::Null)) return false;
+        clean.contains('/') || clean.contains(QChar(0x005c)) || clean.contains(QChar::Null)) return false;
     const QString folder = folderUrl.toLocalFile();
     QDir directory(folder);
     if (!directory.exists() || directory.exists(clean)) return false;
@@ -176,7 +176,7 @@ bool SystemBridge::renamePath(const QUrl &sourceUrl, const QString &newName)
 {
     const QString clean = newName.trimmed();
     if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
-        clean.contains('/') || clean.contains('\\') || clean.contains(QChar::Null)) return false;
+        clean.contains('/') || clean.contains(QChar(0x005c)) || clean.contains(QChar::Null)) return false;
     const QString source = sourceUrl.toLocalFile();
     const QFileInfo info(source);
     if (!info.exists() || info.fileName().isEmpty()) return false;
