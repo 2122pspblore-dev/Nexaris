@@ -57,6 +57,68 @@ Item {
             }
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: controlColumn.implicitHeight + 22
+            visible: toolsView.appName === "Control Center"
+            radius: 10
+            color: "#1a2531"
+            border.color: "#344555"
+            ColumnLayout {
+                id: controlColumn
+                anchors.fill: parent
+                anchors.margins: 11
+                spacing: 8
+                Label { text: "Device controls"; color: "#e4eaf0"; font.pixelSize: 11; font.weight: Font.DemiBold }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Wi-Fi radio"; color: "#cbd5df"; font.pixelSize: 10; Layout.fillWidth: true }
+                    Switch {
+                        checked: !!toolsView.detected.wifiEnabled
+                        enabled: !!toolsView.detected.nmcli
+                        onToggled: {
+                            const ok = SystemBridge.setWifiEnabled(checked)
+                            toolsView.refreshReport()
+                            if (!ok) toolsView.report = "Could not change Wi-Fi. Check NetworkManager status and permissions."
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Bluetooth power"; color: "#cbd5df"; font.pixelSize: 10; Layout.fillWidth: true }
+                    Switch {
+                        checked: !!toolsView.detected.bluetoothPowered
+                        enabled: !!toolsView.detected.bluetoothctl
+                        onToggled: {
+                            const ok = SystemBridge.setBluetoothEnabled(checked)
+                            toolsView.refreshReport()
+                            if (!ok) toolsView.report = "Could not change Bluetooth power. Check the Bluetooth service and adapter."
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Power profile"; color: "#cbd5df"; font.pixelSize: 10; Layout.fillWidth: true }
+                    ComboBox {
+                        id: powerProfile
+                        model: ["power-saver", "balanced", "performance"]
+                        enabled: !!toolsView.detected.powerprofilesctl
+                        currentIndex: Math.max(0, model.indexOf(toolsView.detected.powerProfile || "balanced"))
+                        onActivated: {
+                            const ok = SystemBridge.setPowerProfile(currentText)
+                            toolsView.refreshReport()
+                            if (!ok) toolsView.report = "Could not change the power profile. The selected profile may not be supported."
+                        }
+                    }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: "Controls use installed Linux command-line service clients. Unsupported controls stay disabled; changes may be limited by the active desktop session or hardware."
+                    color: "#8493a2"; font.pixelSize: 9; wrapMode: Text.WordWrap
+                }
+            }
+        }
+
         Label {
             text: toolsView.appName === "Performance" ? "Live resource overview (updates every 2 seconds)" :
                   toolsView.appName === "Control Center" ? "Detected system service interfaces" :
