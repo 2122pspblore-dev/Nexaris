@@ -7,7 +7,7 @@ This file distinguishes working implementation slices from product goals and moc
 | Product area | Current implementation | Still required |
 |---|---|---|
 | Desktop | Existing Qt/QML desktop prototype with launcher, taskbar, Quick Center, and one app surface | KWin-managed independent windows, real desktop entries, notifications, workspaces, snapping, multi-monitor, accessibility validation |
-| Files | FolderListModel-based local folder browser and default-app opening | Tabs, split view, bookmarks, search, safe file operations, trash, archives, previews, removable storage |
+| Files | FolderListModel browser, filename filtering, Home/Downloads/Documents/Pictures shortcuts, default-app opening, safe single-level folder creation, and sibling rename with validation | Tabs, split view, persistent bookmarks, trash, archives, previews, removable storage, and device testing |
 | Control Center | Wi-Fi radio, Bluetooth power, and power-profile controls through fixed user-level NetworkManager, bluetoothctl, and powerprofilesctl commands; other service detection remains read-only | Audio device selection, brightness/display controls, persistent settings, service-state notifications, permissions and hardware/session testing |
 | Performance | Live CPU usage, memory use, and home-volume storage metrics | Per-process/GPU/thermal/network metrics, startup manager, power profiles, safe cleanup, reversible Game Mode |
 | App Store | Installed Flatpak inventory plus asynchronous search and user-level install/update/remove actions for validated application IDs; destructive or download actions require confirmation | Publisher and permission details, native package-manager integration, rollback, richer catalog presentation and device testing |
@@ -22,7 +22,8 @@ This file distinguishes working implementation slices from product goals and moc
 - The system bridge does not run as root and does not execute arbitrary user-provided commands.
 - Control Center actions use a fixed allowlist of commands and validated power-profile values. They run as the logged-in user; unavailable tools disable the corresponding controls. A command failure is surfaced in the UI.
 - App Store Flatpak operations run asynchronously through QProcess, use the logged-in user's Flatpak installation, validate application IDs, and never add a remote automatically. Install, update, and uninstall require an explicit confirmation in the UI. Only one Flatpak operation can run at a time.
+- Files folder creation and rename operate on the selected user-accessible directory, reject path separators and traversal names, and rely on normal filesystem permissions. No privileged file operations or permanent delete action are exposed.
 - System feature views are accessed from the launcher: Control Center, Performance, App Store, Gaming, Security, and Recovery.
 - Settings choices remain local preview state; they are not persisted to desktop services.
 - Hardware-control toggles in Quick Center remain demonstration state.
-- The code has been committed, but a clean Qt build and runtime test are still required. Do not treat this status as a release certification.
+- A clean Qt 6.4.2 Linux CI configure/build succeeded for the App Store slice. Later Files UI and file-operation commits are awaiting a fresh CI run. No runtime/device test has been completed; do not treat this status as release certification.
