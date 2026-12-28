@@ -51,7 +51,7 @@ Item {
         Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            sourceComponent: window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : placeholderComponent
+            sourceComponent: window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : systemApps.indexOf(window.appName) >= 0 ? systemToolsComponent : placeholderComponent
         }
     }
 
