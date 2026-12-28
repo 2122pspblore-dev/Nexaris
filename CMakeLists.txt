@@ -24,7 +24,7 @@ qt_add_qml_module(nexaris-shell
         shell/components/StartMenu.qml
         shell/components/QuickCenter.qml
         shell/components/AppWindow.qml
-        applications/files/FilesView.qml
+        applications/files/FilesView.qml\n        applications/settings/SettingsView.qml\n        applications/calculator/CalculatorView.qml
 )
 
 target_link_libraries(nexaris-shell PRIVATE
