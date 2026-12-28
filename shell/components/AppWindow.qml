@@ -60,6 +60,23 @@ Item {
         FilesView { }
     }
     Component {
+        id: settingsComponent
+        SettingsView { }
+    }
+    Component {
+        id: calculatorComponent
+        CalculatorView { }
+    }
+    Component {
+        id: galleryComponent
+        GalleryView { }
+    }
+    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]
+    Component {
+        id: systemToolsComponent
+        SystemToolsView { appName: window.appName }
+    }
+    Component {
         id: placeholderComponent
         Item {
             Column {
