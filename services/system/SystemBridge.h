@@ -14,6 +14,9 @@ public:
     Q_INVOKABLE QString flatpakInventory() const;
     Q_INVOKABLE QString firewallStatus() const;
     Q_INVOKABLE QString snapshotStatus() const;
+    Q_INVOKABLE bool setWifiEnabled(bool enabled);
+    Q_INVOKABLE bool setBluetoothEnabled(bool enabled);
+    Q_INVOKABLE bool setPowerProfile(const QString &profile);
     Q_INVOKABLE void refresh();
 signals:
     void metricsChanged();
@@ -26,4 +29,5 @@ private:
     QVariantMap collectMetrics();
     bool commandExists(const QString &command) const;
     QString runReadOnly(const QString &program, const QStringList &arguments) const;
+    bool runUserCommand(const QString &program, const QStringList &arguments) const;
 };
