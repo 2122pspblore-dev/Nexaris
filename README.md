@@ -4,7 +4,7 @@
 
 Nexaris is a premium hybrid Linux operating system focused on thoughtful design, dependable system integration, and a cohesive desktop experience. It combines the Linux ecosystem with a purpose-built Qt/QML desktop shell and first-party applications.
 
-> **Status:** Alpha 0.2 — desktop shell prototype in active development. The broader feature set below is the product scope, not a claim that every subsystem is already implemented.
+ > **Status:** Alpha 0.3 development — the shell prototype now includes an initial local Files browser. The broader feature set below is the product scope, not a claim that every subsystem is already implemented.
 
 ## Product goals
 
@@ -57,7 +57,7 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The current shell remains a prototype. Launcher entries, panel controls, sliders, and window controls are not all connected to real system services. See the implementation plan for the work required to turn each product area into a tested system feature.
+The current shell remains a prototype. Nexaris Files now has an initial FolderListModel-based local directory browser. Quick Center toggles/sliders are still demo state, most app entries are placeholders, and hardware controls are not connected to real system services. See the implementation plan for the work required to turn each product area into a tested system feature.
 
 ## License
 
