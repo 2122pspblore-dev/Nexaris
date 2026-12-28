@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly VERSION="0.1.0"
+readonly PREFIX_ROOT="\${XDG_DATA_HOME:-$HOME/.local/share}/nexaris/wine-prefixes"
+
+usage() {
+  cat <<'EOF'
+Nexaris Compatibility Tools
+Usage:
+  nexaris-compat detect
+  nexaris-compat install <wine|qemu|dosbox|scummvm|waydroid>
+  nexaris-compat wine-run <application.exe> [arguments...]
+  nexaris-compat wine-prefix <name>
+  nexaris-compat help
+
+Runtime installation uses configured Arch repositories and asks pacman to
+confirm transactions. Box64/Box86/FEX availability depends on host architecture
+and repository support; this tool does not install unverified builds blindly.
+Wine is a compatibility layer, not Windows itself. Some applications, drivers,
+DRM and anti-cheat systems will not work.
+EOF
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || {
+    printf 'Required command not found: %s\n' "$1" >&2
+    exit 127
+  }
+}
+
+detect() {
+  printf 'Host architecture: %s\n' "$(uname -m)"
+  printf 'Kernel: %s\n' "$(uname -r)"
+  for tool in wine qemu-system-x86_64 qemu-system-aarch64 dosbox scummvm waydroid box64 box86 FEX-Emu; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      printf '[available] %s -> %s\n' "$tool" "$(command -v "$tool")"
+    else
+      printf '[missing]   %s\n' "$tool"
+    fi
+  done
+  case "$(uname -m)" in
+    x86_64) echo "Native host: x86-64; ARM guests can be emulated with QEMU." ;;
+    aarch64|arm64) echo "Native host: ARM64; x86 translation requires a compatible Box64/FEX build." ;;
+    *) echo "Unlisted host architecture; runtime support varies." ;;
+  esac
+}
+
+install_runtime() {
+  require_command pacman
+  local packages=()
+  case "$1" in
+    wine) packages=(wine wine-mono winetricks) ;;
+    qemu) packages=(qemu-desktop virt-manager libvirt dnsmasq) ;;
+    dosbox) packages=(dosbox) ;;
+    scummvm) packages=(scummvm) ;;
+    waydroid) packages=(waydroid) ;;
+    *) usage; exit 2 ;;
+  esac
+  printf 'Requested packages: %s\n' "\${packages[*]}"
+  echo "Review the package transaction before confirming it."
+  sudo pacman -S --needed "\${packages[@]}"
+}
+
+wine_run() {
+  [[ "$#" -ge 1 ]] || { usage; exit 2; }
+  require_command wine
+  local app="$1"
+  shift
+  [[ -f "$app" ]] || { printf 'File not found: %s\n' "$app" >&2; exit 2; }
+  wine "$app" "$@"
+}
+
+wine_prefix() {
+  [[ "$#" -eq 1 ]] || { usage; exit 2; }
+  require_command wine
+  [[ "$1" =~ ^[A-Za-z0-9._-]{1,48}$ ]] || {
+    echo "Prefix names may contain only letters, numbers, dot, underscore and hyphen." >&2
+    exit 2
+  }
+  mkdir -p "$PREFIX_ROOT"
+  export WINEPREFIX="$PREFIX_ROOT/$1"
+  wineboot --init
+  printf 'Created or initialized Wine prefix: %s\n' "$WINEPREFIX"
+}
+
+case "\${1:-help}" in
+  detect) detect ;;
+  install) shift; [[ "$#" -eq 1 ]] || { usage; exit 2; }; install_runtime "$1" ;;
+  wine-run) shift; wine_run "$@" ;;
+  wine-prefix) shift; wine_prefix "$@" ;;
+  help|-h|--help) usage ;;
+  --version|-v) echo "$VERSION" ;;
+  *) usage; exit 2 ;;
+esac
