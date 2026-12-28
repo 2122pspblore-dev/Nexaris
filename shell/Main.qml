@@ -9,7 +9,16 @@ ApplicationWindow {
     minimumHeight: 650
     visible: true
     title: "Nexaris"
-    color: "#11151d"
+    color: "#10141c"
+    palette.window: "#10141c"
+    palette.windowText: "#e8edf3"
+    palette.base: "#171e29"
+    palette.alternateBase: "#202a37"
+    palette.text: "#e8edf3"
+    palette.button: "#202a37"
+    palette.buttonText: "#e8edf3"
+    palette.highlight: "#52677e"
+    palette.highlightedText: "#ffffff"
 
     property bool startMenuOpen: false
     property bool quickCenterOpen: false
@@ -25,9 +34,9 @@ ApplicationWindow {
     Rectangle {
         anchors.fill: parent
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#273746" }
-            GradientStop { position: 0.52; color: "#56636b" }
-            GradientStop { position: 1.0; color: "#202d2c" }
+            GradientStop { position: 0.0; color: "#111925" }
+            GradientStop { position: 0.55; color: "#171d27" }
+            GradientStop { position: 1.0; color: "#101820" }
         }
     }
 
@@ -37,8 +46,8 @@ ApplicationWindow {
         x: parent.width * 0.24
         y: parent.height * 0.18
         radius: width / 2
-        color: "#d5b08c"
-        opacity: 0.075
+        color: "#52677e"
+        opacity: 0.055
     }
 
     Column {
@@ -56,11 +65,12 @@ ApplicationWindow {
                     spacing: 7
                     Rectangle {
                         width: 47; height: 47; radius: 13
-                        color: "#e5eaf0"
+                        color: "#252f3b"
+                        border.color: "#354252"
                         anchors.horizontalCenter: parent.horizontalCenter
                         Label { anchors.centerIn: parent; text: modelData.glyph; color: modelData.color; font.pixelSize: 23 }
                     }
-                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: "#f3f5f7"; font.pixelSize: 11 }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; color: "#e8edf3"; font.pixelSize: 11 }
                 }
                 MouseArea {
                     anchors.fill: parent
