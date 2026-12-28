@@ -3,6 +3,7 @@
 #include <QVariantMap>
 #include <QTimer>
 #include <QProcess>
+#include <QStringList>
 
 class SystemBridge final : public QObject
 {
