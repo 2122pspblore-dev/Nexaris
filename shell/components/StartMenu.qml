@@ -17,7 +17,7 @@ Item {
         { name: "Calculator", category: "Utilities", glyph: "▦", detail: "Quick calculations" },
         { name: "Terminal", category: "System", glyph: ">_", detail: "Command line" },
         { name: "System Monitor", category: "System", glyph: "⌁", detail: "View system activity" },
-        { name: "Music", category: "Media", glyph: "♫", detail: "Your music library" }
+        { name: "Music", category: "Media", glyph: "♫", detail: "Your music library" },\n        { name: "Control Center", category: "System", glyph: "☷", detail: "System settings and devices" },\n        { name: "Performance", category: "System", glyph: "⌁", detail: "Live resource monitor" },\n        { name: "App Store", category: "Applications", glyph: "▣", detail: "Installed application inventory" },\n        { name: "Gaming", category: "Games", glyph: "⌖", detail: "Gaming component status" },\n        { name: "Security", category: "System", glyph: "◇", detail: "Firewall and security status" },\n        { name: "Recovery", category: "System", glyph: "↶", detail: "Snapshot and recovery status" }
     ]
     property string query: ""
 
@@ -126,7 +126,7 @@ Item {
             ColumnLayout {
                 spacing: 2
                 Label { text: "Nexaris"; color: "#edf1f5"; font.pixelSize: 12; font.weight: Font.DemiBold }
-                Label { text: "Alpha 0.2 · Local session"; color: "#8592a1"; font.pixelSize: 10 }
+                Label { text: "Alpha 0.3 · Local session"; color: "#8592a1"; font.pixelSize: 10 }
             }
             Item { Layout.fillWidth: true }
             ToolButton { text: "Settings"; onClicked: menu.appRequested("Settings") }
