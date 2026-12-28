@@ -1,0 +1,67 @@
+name: Nexaris live ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Nexaris
+        uses: actions/checkout@v4
+
+      - name: Build live ISO in Arch Linux
+        run: |
+          mkdir -p out
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            archlinux:latest bash -euc '
+              pacman -Sy --noconfirm archlinux-keyring
+              pacman -Syu --noconfirm
+              pacman -S --noconfirm --needed \
+                archiso base-devel cmake ninja gcc \
+                qt6-base qt6-declarative qt6-wayland
+
+              cmake -S . -B build-iso -G Ninja -DCMAKE_BUILD_TYPE=Release
+              cmake --build build-iso --parallel 2
+
+              PROFILE=/tmp/nexaris-profile
+              cp -a /usr/share/archiso/configs/releng "$PROFILE"
+              sed -i "s/^iso_name=.*/iso_name=\"nexaris\"/" "$PROFILE/profiledef.sh"
+              sed -i "s/^iso_label=.*/iso_label=\"NEXARIS_$(date +%Y%m)\"/" "$PROFILE/profiledef.sh"
+              sed -i "s/^iso_publisher=.*/iso_publisher=\"Nexaris Project <https:\/\/github.com\/2122pspblore-dev\/Nexaris>\"/" "$PROFILE/profiledef.sh"
+              sed -i "s/^iso_application=.*/iso_application=\"Nexaris Live Desktop\"/" "$PROFILE/profiledef.sh"
+              sed -i "s/^install_dir=.*/install_dir=\"nexaris\"/" "$PROFILE/profiledef.sh"
+
+              cat /work/packaging/archiso/packages.x86_64 >> "$PROFILE/packages.x86_64"
+              cp -a /work/packaging/archiso/airootfs/. "$PROFILE/airootfs/"
+              install -Dm755 /work/build-iso/nexaris-shell "$PROFILE/airootfs/root/nexaris-shell"
+              install -Dm755 /work/packaging/arch/nexaris-update "$PROFILE/airootfs/root/nexaris-update"
+              install -Dm644 /work/packaging/arch/nexaris-update-check.service "$PROFILE/airootfs/root/nexaris-update-check.service"
+              install -Dm644 /work/packaging/arch/nexaris-update-check.timer "$PROFILE/airootfs/root/nexaris-update-check.timer"
+              chmod +x "$PROFILE/airootfs/root/customize_airootfs.sh"
+
+              mkarchiso -v -w /tmp/nexaris-work -o /work/out "$PROFILE"
+              cp /work/out/*.iso /work/out/Nexaris-Live-x86_64.iso
+            '
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexaris-Live-ISO
+          path: out/Nexaris-Live-x86_64.iso
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach ISO to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/Nexaris-Live-x86_64.iso
