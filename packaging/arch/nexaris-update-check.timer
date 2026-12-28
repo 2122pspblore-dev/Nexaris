@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Nexaris update check
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=45m
+Persistent=true
+Unit=nexaris-update-check.service
+
+[Install]
+WantedBy=timers.target
