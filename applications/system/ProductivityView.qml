@@ -83,7 +83,7 @@ Item {
             { title: "KWin settings", description: "Configure snapping, tiling, focus, and window rules using KDE's compositor settings.", action: "kwin" },
             { title: "Display configuration", description: "Configure monitor placement and scaling.", action: "display" }
         ],
-        "Theme Manager": [
+        "Notification Center": [\n            { title: "Notification preferences", description: "Open KDE notification settings. Native Nexaris notification history and Do Not Disturb controls are not implemented yet.", action: "notifications" }\n        ],\n        "Theme Manager": [
             { title: "Appearance settings", description: "Open KDE appearance settings. Nexaris shell currently defaults to dark mode.", action: "appearance" },
             { title: "Wallpaper settings", description: "Choose wallpaper using KDE desktop settings.", action: "wallpaper" }
         ]
