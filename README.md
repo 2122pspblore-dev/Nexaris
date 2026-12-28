@@ -57,7 +57,7 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The current shell remains a prototype. Nexaris Files now has an initial FolderListModel-based local directory browser. Quick Center toggles/sliders are still demo state, most app entries are placeholders, and hardware controls are not connected to real system services. See the implementation plan for the work required to turn each product area into a tested system feature.
+The current shell remains a prototype. Nexaris Files has an initial FolderListModel-based local directory browser; Settings has initial appearance/accessibility/about sections; and Calculator supports basic arithmetic. Settings choices are currently session-local previews, not persistent system settings. Quick Center toggles/sliders remain demo state, most app entries are placeholders, and hardware controls are not connected to real system services. App Store, gaming integrations, security services, and recovery workflows are not implemented yet. See the implementation plan for the work required to turn each product area into a tested system feature.
 
 ## License
 
