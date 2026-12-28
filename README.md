@@ -4,7 +4,7 @@
 
 Nexaris is a premium hybrid Linux operating system focused on thoughtful design, dependable system integration, and a cohesive desktop experience. It combines the Linux ecosystem with a purpose-built Qt/QML desktop shell and first-party applications.
 
- > **Status:** Alpha 0.3 development — the shell prototype now includes an initial local Files browser. The broader feature set below is the product scope, not a claim that every subsystem is already implemented.
+ > **Status:** Alpha 0.4 foundations — the shell includes initial Files, Settings, Calculator, and Gallery apps, plus a C++ Linux system bridge for live CPU/memory/storage metrics and read-only discovery of system integrations. These are early slices, not completed subsystems.
 
 ## Product goals
 
@@ -57,7 +57,7 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The current shell remains a prototype. Nexaris Files has an initial FolderListModel-based local directory browser; Settings has initial appearance/accessibility/about sections; Calculator supports basic arithmetic; and Gallery browses image files in the Pictures folder. Settings choices are currently session-local previews, not persistent system settings. Quick Center toggles/sliders remain demo state, most app entries are placeholders, and hardware controls are not connected to real system services. App Store, gaming integrations, security services, and recovery workflows are not implemented yet. See the implementation plan for the work required to turn each product area into a tested system feature.
+The current shell remains a prototype. Nexaris Files has a FolderListModel-based local directory browser; Settings has initial appearance/accessibility/about sections; Calculator supports basic arithmetic; and Gallery browses image files in the Pictures folder. The C++ SystemBridge reports live CPU, memory, and home-volume storage metrics and detects common Linux integration tools. Control Center currently reports whether device-service tools are present; Performance displays live metrics; App Store lists installed Flatpaks; Gaming detects Steam/Gamescope/GameMode tools; Security reports firewall status; and Recovery reports Snapper snapshots when configured. These system screens are read-only foundations: they do not yet change hardware settings, install packages, configure firewall rules, run backups, or restore snapshots. Settings choices are session-local previews, not persistent system settings. Quick Center toggles/sliders remain demo state. No build or runtime test has been performed yet. See the implementation plan for the work required to turn each product area into a tested system feature.
 
 ## License
 
