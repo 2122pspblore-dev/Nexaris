@@ -89,7 +89,7 @@ Item {
         ]
     })
 
-    Component.onCompleted: {\n        if (appName === "System Information") report = SystemBridge.systemInformation()\n        else if (appName === "Disk Manager") report = SystemBridge.diskInventory()\n        else if (appName === "Network Manager") report = SystemBridge.networkStatus()\n        else if (appName === "Controller Manager") report = SystemBridge.controllerInventory()\n        else if (appName === "Firewall Manager") report = SystemBridge.firewallStatus()\n        else if (appName === "Backup Center" || appName === "Recovery") report = SystemBridge.snapshotStatus()\n    }\n\n    Rectangle { anchors.fill: parent; color: "#111923" }
+    Component.onCompleted: {\n        if (appName === "System Information") report = SystemBridge.systemInformation()\n        else if (appName === "Disk Manager") report = SystemBridge.diskInventory()\n        else if (appName === "Network Manager") report = SystemBridge.networkStatus()\n        else if (appName === "Controller Manager") report = SystemBridge.controllerInventory()\n        else if (appName === "Device Manager") report = SystemBridge.gpuInventory() + "\\n" + SystemBridge.controllerInventory() + "\\n" + SystemBridge.networkStatus()\n        else if (appName === "Firewall Manager") report = SystemBridge.firewallStatus()\n        else if (appName === "Backup Center" || appName === "Recovery") report = SystemBridge.snapshotStatus()\n    }\n\n    Rectangle { anchors.fill: parent; color: "#111923" }
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
