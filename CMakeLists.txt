@@ -12,6 +12,8 @@ qt_standard_project_setup(REQUIRES 6.5)
 
 qt_add_executable(nexaris-shell
     shell/main.cpp
+    services/system/SystemBridge.cpp
+    services/system/SystemBridge.h
 )
 
 qt_add_qml_module(nexaris-shell
@@ -25,6 +27,7 @@ qt_add_qml_module(nexaris-shell
         shell/components/QuickCenter.qml
         shell/components/AppWindow.qml
         applications/files/FilesView.qml\n        applications/settings/SettingsView.qml\n        applications/calculator/CalculatorView.qml\n        applications/gallery/GalleryView.qml
+        applications/system/SystemToolsView.qml
 )
 
 target_link_libraries(nexaris-shell PRIVATE
