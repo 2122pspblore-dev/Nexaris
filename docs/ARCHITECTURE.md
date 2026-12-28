@@ -1,24 +1,46 @@
-# Nexaris Alpha 0.1 Architecture
+# Nexaris Architecture
 
-## Desktop prototype
+## Product direction
 
-The initial shell is a Qt 6 Quick application. QML owns visual composition and interaction; C++ provides the application entry point and will host platform integration as it is introduced.
+Nexaris is a premium hybrid Linux operating system with a custom Qt 6/QML desktop shell and first-party desktop applications. The initial platform target is Arch Linux.
 
-## Hybrid boundary
+Nexaris is explicitly AI-free. Doge AI is a separate project and is not a dependency or bundled component.
 
-- **KWin** remains responsible for Wayland compositing and application window management.
-- **Nexaris Shell** provides desktop UI: launcher, taskbar, desktop surface, Quick Center, and widgets.
-- **Nexaris services** will expose system state and actions through well-defined D-Bus interfaces.
-- **Linux / Arch** provides kernel, drivers, session infrastructure, and package management.
+## System boundaries
 
-## Development stages
+- **Linux / Arch:** kernel, drivers, users, filesystems, package management, and base services.
+- **Wayland session / KWin:** compositing, application windows, focus, workspaces, display outputs, and window rules.
+- **Nexaris Shell:** desktop surface, taskbar, launcher, Quick Center, widgets, and shell notifications UI.
+- **Nexaris applications:** Files, Control Center, Performance, and App Store.
+- **Platform adapters:** narrow C++ interfaces over existing D-Bus/system services.
+- **System services:** NetworkManager, BlueZ, PipeWire/WirePlumber, UPower, power-profiles-daemon or tuned equivalents, notification service, polkit, and package-management tools as available.
 
-1. Build and validate the shell as a regular Qt application.
-2. Replace prototype data with live desktop and application information.
-3. Add D-Bus integrations for notifications, audio, network, power, and session actions.
-4. Run the shell as part of a dedicated Wayland session.
-5. Produce a reproducible installation image.
+## Privilege and safety model
 
-## Current limitations
+The desktop shell and ordinary applications run as the logged-in user. They must not run as root. Privileged tasks are delegated to established system services and authorized through polkit or the platform's supported mechanism. Avoid custom privileged daemons unless an existing service cannot meet the requirement and the security boundary is reviewed.
 
-The Alpha 0.1 UI is a visual and interaction foundation. Quick toggles and sliders are placeholders until connected to real system services. Application windows are prototype surfaces, not yet a complete application/window manager.
+## Application model
+
+Use standard freedesktop desktop entries and application metadata for discovery and launching. Let KWin manage real top-level windows. The shell tracks app identity and window state through supported Wayland/KWin integration rather than pretending an in-shell rectangle is an operating-system window.
+
+## Subsystems
+
+See [FEATURES.md](FEATURES.md) for the complete feature contract and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for delivery milestones.
+
+- Desktop: taskbar, launcher, workspaces, panels, notifications, accessibility.
+- Files: user-level filesystem browsing and operations.
+- Control Center: settings UI backed by real system services.
+- Performance: resource observation and reversible user-selected profiles.
+- App Store: Flatpak and native package-manager integration.
+- Gaming: Steam/Proton/Gamescope discovery and optional tooling.
+- Security: permissions, firewall, update provenance, encryption options.
+- Recovery: snapshots, backup, restore, and boot repair.
+
+## Build and validation
+
+The current Qt shell is a prototype. Build and runtime behavior must be verified on a clean development environment before being described as working. Each subsystem should add tests and document optional dependencies and unsupported hardware.
+
+## Non-goals
+
+- No AI features or AI dependencies.
+- No custom kernel or compositor in the initial releases.
