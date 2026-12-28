@@ -132,7 +132,7 @@ Item {
             ColumnLayout {
                 spacing: 2
                 Label { text: "Nexaris"; color: "#edf1f5"; font.pixelSize: 12; font.weight: Font.DemiBold }
-                Label { text: "Alpha 0.3 · Local session"; color: "#8592a1"; font.pixelSize: 10 }
+                Label { text: "Alpha 0.4 · Local session"; color: "#8592a1"; font.pixelSize: 10 }
             }
             Item { Layout.fillWidth: true }
             ToolButton { text: "Settings"; onClicked: menu.appRequested("Settings") }
