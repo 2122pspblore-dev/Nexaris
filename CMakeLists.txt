@@ -16,6 +16,8 @@ qt_add_executable(nexaris-shell
     services/system/SystemBridge.h
 )
 
+set_source_files_properties(shell/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
+
 qt_add_qml_module(nexaris-shell
     URI Nexaris
     VERSION 1.0
