@@ -1,6 +1,11 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../../applications/files"
+import "../../applications/settings"
+import "../../applications/calculator"
+import "../../applications/gallery"
+import "../../applications/system"
 
 Item {
     id: window
