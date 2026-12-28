@@ -19,6 +19,7 @@ Item {
         else if (appName === "Security") report = SystemBridge.firewallStatus()
         else if (appName === "Recovery") report = SystemBridge.snapshotStatus()
         else if (appName === "Performance") report = SystemBridge.processInventory()
+        else if (appName === "Gaming") report = SystemBridge.steamLibraryInventory()
         else report = ""
     }
     Component.onCompleted: refreshReport()
@@ -221,6 +222,17 @@ Item {
                 }
                 Rectangle {
                     Layout.fillWidth: true
+                    Layout.preferredHeight: Math.max(130, gamingText.implicitHeight + 48)
+                    visible: toolsView.appName === "Gaming"
+                    radius: 9; color: "#1a2531"; border.color: "#293746"
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 12; spacing: 7
+                        Label { text: "Steam library"; color: "#dce4eb"; font.pixelSize: 11; font.weight: Font.DemiBold }
+                        Label { id: gamingText; Layout.fillWidth: true; text: toolsView.report.length ? toolsView.report : "No Steam library information available."; color: "#93a1af"; font.pixelSize: 10; wrapMode: Text.Wrap }
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
                     Layout.preferredHeight: Math.max(96, reportText.implicitHeight + 28)
                     radius: 9; color: "#1a2531"; border.color: "#293746"
                     visible: toolsView.appName === "App Store" || toolsView.appName === "Security" || toolsView.appName === "Recovery"
@@ -252,7 +264,7 @@ Item {
                             text: toolsView.appName === "App Store" ? "Flatpak search and confirmed user-level install, update, and removal are available for configured remotes. Native package support, publisher details, permissions, and rollback are not implemented yet." :
                                   toolsView.appName === "Recovery" ? "This first pass checks Snapper snapshots. Backup scheduling, restore, boot repair, and recovery media are not wired yet." :
                                   toolsView.appName === "Security" ? "Firewall reporting is read-only. Policy editing, Flatpak permission management, and encryption setup are not wired yet." :
-                                  toolsView.appName === "Gaming" ? "Detection only. Steam library management, controller configuration, Proton metadata, and per-game profiles remain future work." :
+                                  toolsView.appName === "Gaming" ? "Steam library game discovery is read-only. Controller configuration, Proton metadata, per-game profiles, and overlay remain future work." :
                                   toolsView.appName === "Control Center" ? "Service detection only. Hardware controls will be enabled after safe D-Bus/service adapters and device testing are added." :
                                   "CPU, memory, home-volume metrics, and a read-only top-process list are available. GPU/thermal/network views, startup management, cleanup previews, and reversible Game Mode are not yet wired."
                             color: "#8f9eac"; font.pixelSize: 9; wrapMode: Text.WordWrap
