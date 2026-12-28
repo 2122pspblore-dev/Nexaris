@@ -12,9 +12,13 @@ Item {
     property string packageMessage: ""
     property string packageAppId: ""
     property bool packageBusy: false
+    property var audio: SystemBridge.audioStatus()
+    property var brightness: SystemBridge.brightnessStatus()
 
     function refreshReport() {
         detected = SystemBridge.integrations()
+        audio = SystemBridge.audioStatus()
+        brightness = SystemBridge.brightnessStatus()
         if (appName === "App Store") report = SystemBridge.flatpakInventory()
         else if (appName === "Security") report = SystemBridge.firewallStatus()
         else if (appName === "Recovery") report = SystemBridge.snapshotStatus()
@@ -127,6 +131,102 @@ Item {
                     Layout.fillWidth: true
                     text: "Controls use installed Linux command-line service clients. Unsupported controls stay disabled; changes may be limited by the active desktop session or hardware."
                     color: "#8493a2"; font.pixelSize: 9; wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: audioControls.implicitHeight + 22
+            visible: toolsView.appName === "Control Center"
+            radius: 10
+            color: "#1a2531"
+            border.color: "#344555"
+            ColumnLayout {
+                id: audioControls
+                anchors.fill: parent
+                anchors.margins: 11
+                spacing: 7
+                Label { text: "Audio and display"; color: "#e4eaf0"; font.pixelSize: 11; font.weight: Font.DemiBold }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Output volume"; color: "#cbd5df"; font.pixelSize: 10; Layout.preferredWidth: 100 }
+                    Slider {
+                        id: volumeSlider
+                        Layout.fillWidth: true
+                        from: 0; to: 100
+                        value: Math.max(0, Math.min(100, Number(toolsView.audio.volumePercent || 0)))
+                        enabled: !!toolsView.audio.available && Number(toolsView.audio.volumePercent) >= 0
+                        onPressedChanged: if (!pressed) {
+                            const ok = SystemBridge.setAudioVolume(Math.round(value))
+                            toolsView.audio = SystemBridge.audioStatus()
+                            if (!ok) toolsView.packageMessage = "Could not change audio volume. Check PipeWire and session permissions."
+                        }
+                    }
+                    Label { text: Math.round(volumeSlider.value) + "%"; color: "#dce4eb"; font.pixelSize: 10 }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Mute output"; color: "#cbd5df"; font.pixelSize: 10; Layout.fillWidth: true }
+                    Switch {
+                        checked: !!toolsView.audio.muted
+                        enabled: !!toolsView.audio.available
+                        onToggled: {
+                            const ok = SystemBridge.setAudioMuted(checked)
+                            toolsView.audio = SystemBridge.audioStatus()
+                            if (!ok) toolsView.packageMessage = "Could not change mute state."
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "Screen brightness"; color: "#cbd5df"; font.pixelSize: 10; Layout.preferredWidth: 100 }
+                    Slider {
+                        id: brightnessSlider
+                        Layout.fillWidth: true
+                        from: 1; to: 100
+                        value: Math.max(1, Math.min(100, Number(toolsView.brightness.percent || 1)))
+                        enabled: !!toolsView.brightness.available && Number(toolsView.brightness.percent) >= 0
+                        onPressedChanged: if (!pressed) {
+                            const ok = SystemBridge.setBrightnessPercent(Math.round(value))
+                            toolsView.brightness = SystemBridge.brightnessStatus()
+                            if (!ok) toolsView.packageMessage = "Could not change brightness. Check backlight permissions and device support."
+                        }
+                    }
+                    Label { text: Math.round(brightnessSlider.value) + "%"; color: "#dce4eb"; font.pixelSize: 10 }
+                }
+                Label {
+                    Layout.fillWidth: true
+                    text: "Audio uses the default PipeWire sink. Brightness uses the detected backlight device. Controls remain unavailable when the required service or permission is missing."
+                    color: "#8493a2"; font.pixelSize: 9; wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: hardwareColumn.implicitHeight + 22
+            visible: toolsView.appName === "Performance" || toolsView.appName === "Gaming"
+            radius: 10
+            color: "#1a2531"
+            border.color: "#344555"
+            ColumnLayout {
+                id: hardwareColumn
+                anchors.fill: parent
+                anchors.margins: 11
+                spacing: 6
+                Label {
+                    text: toolsView.appName === "Performance" ? "Graphics devices" : "Controller devices"
+                    color: "#e4eaf0"; font.pixelSize: 11; font.weight: Font.DemiBold
+                }
+                TextArea {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 72
+                    readOnly: true
+                    wrapMode: TextEdit.Wrap
+                    color: "#cbd5df"
+                    text: toolsView.appName === "Performance" ? SystemBridge.gpuInventory() : SystemBridge.controllerInventory()
+                    background: Rectangle { color: "#111923"; radius: 6 }
                 }
             }
         }
