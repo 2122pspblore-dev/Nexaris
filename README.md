@@ -42,6 +42,7 @@ Nexaris does not replace the Linux kernel or reinvent hardware support. It uses 
 - `assets/` — icons, wallpapers, and visual resources
 - `docs/FEATURES.md` — full product feature contract
 - `docs/IMPLEMENTATION_PLAN.md` — phased delivery plan
+- `docs/IMPLEMENTATION_STATUS.md` — what is implemented versus still outstanding
 - `docs/ARCHITECTURE.md` — system boundaries and architecture
 
 ## Build the desktop prototype
