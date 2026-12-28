@@ -2,7 +2,7 @@
 set -euo pipefail
 
 readonly VERSION="0.1.0"
-readonly PREFIX_ROOT="\${XDG_DATA_HOME:-$HOME/.local/share}/nexaris/wine-prefixes"
+readonly PREFIX_ROOT="$HOME/.local/share/nexaris/wine-prefixes"
 
 usage() {
   cat <<'EOF'
@@ -48,18 +48,19 @@ detect() {
 
 install_runtime() {
   require_command pacman
-  local packages=()
+  local packages=""
   case "$1" in
-    wine) packages=(wine wine-mono winetricks) ;;
-    qemu) packages=(qemu-desktop virt-manager libvirt dnsmasq) ;;
-    dosbox) packages=(dosbox) ;;
-    scummvm) packages=(scummvm) ;;
-    waydroid) packages=(waydroid) ;;
+    wine) packages="wine wine-mono winetricks" ;;
+    qemu) packages="qemu-desktop virt-manager libvirt dnsmasq" ;;
+    dosbox) packages="dosbox" ;;
+    scummvm) packages="scummvm" ;;
+    waydroid) packages="waydroid" ;;
     *) usage; exit 2 ;;
   esac
-  printf 'Requested packages: %s\n' "\${packages[*]}"
+  printf 'Requested packages: %s\n' "$packages"
   echo "Review the package transaction before confirming it."
-  sudo pacman -S --needed "\${packages[@]}"
+  # Package names above are fixed constants, not user-provided arguments.
+  sudo pacman -S --needed $packages
 }
 
 wine_run() {
@@ -84,7 +85,9 @@ wine_prefix() {
   printf 'Created or initialized Wine prefix: %s\n' "$WINEPREFIX"
 }
 
-case "\${1:-help}" in
+command_name="help"
+if [[ "$#" -gt 0 ]]; then command_name="$1"; fi
+case "$command_name" in
   detect) detect ;;
   install) shift; [[ "$#" -eq 1 ]] || { usage; exit 2; }; install_runtime "$1" ;;
   wine-run) shift; wine_run "$@" ;;
