@@ -4,6 +4,7 @@
 #include <QTimer>
 #include <QProcess>
 #include <QStringList>
+#include <QUrl>
 
 class SystemBridge final : public QObject
 {
@@ -14,6 +15,8 @@ public:
     QVariantMap metrics() const;
     Q_INVOKABLE QVariantMap integrations() const;
     Q_INVOKABLE QString flatpakInventory() const;
+    Q_INVOKABLE bool createDirectory(const QUrl &folderUrl, const QString &name);
+    Q_INVOKABLE bool renamePath(const QUrl &sourceUrl, const QString &newName);
     Q_INVOKABLE bool searchFlatpak(const QString &query);
     Q_INVOKABLE bool installFlatpak(const QString &appId);
     Q_INVOKABLE bool updateFlatpak(const QString &appId);
