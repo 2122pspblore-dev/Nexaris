@@ -172,6 +172,42 @@ Item {
                 }
 
                 Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 270
+                    visible: toolsView.appName === "App Store"
+                    radius: 9; color: "#1a2531"; border.color: "#293746"
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 10; spacing: 6
+                        Label { text: "Flatpak catalog"; color: "#dce4eb"; font.pixelSize: 11; font.weight: Font.DemiBold }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            TextField { Layout.fillWidth: true; placeholderText: "Search configured remotes"; text: toolsView.packageQuery; onTextChanged: toolsView.packageQuery = text }
+                            Button { text: "Search"; enabled: !toolsView.packageBusy && !!toolsView.detected.flatpak; onClicked: { toolsView.packageResults = ""; toolsView.packageBusy = SystemBridge.searchFlatpak(toolsView.packageQuery); if (!toolsView.packageBusy) toolsView.packageMessage = "Enter at least two characters or wait for the current operation." } }
+                        }
+                        TextArea { Layout.fillWidth: true; Layout.fillHeight: true; readOnly: true; text: toolsView.packageResults.length ? toolsView.packageResults : toolsView.report; placeholderText: "Search results and installed applications"; wrapMode: TextEdit.Wrap; color: "#cbd5df" }
+                        TextField { Layout.fillWidth: true; placeholderText: "Application ID (org.example.App)"; text: toolsView.packageAppId; onTextChanged: toolsView.packageAppId = text }
+                        RowLayout {
+                            Button { text: "Install"; enabled: !toolsView.packageBusy && toolsView.packageAppId.length > 0; onClicked: { packageDialog.action = "install"; packageDialog.open() } }
+                            Button { text: "Update"; enabled: !toolsView.packageBusy && toolsView.packageAppId.length > 0; onClicked: { packageDialog.action = "update"; packageDialog.open() } }
+                            Button { text: "Remove"; enabled: !toolsView.packageBusy && toolsView.packageAppId.length > 0; onClicked: { packageDialog.action = "uninstall"; packageDialog.open() } }
+                        }
+                        Label { Layout.fillWidth: true; text: toolsView.packageMessage; color: "#d5b98e"; font.pixelSize: 9; wrapMode: Text.WordWrap }
+                        Label { Layout.fillWidth: true; text: "Only existing user remotes are used. Nexaris does not add repositories automatically."; color: "#8493a2"; font.pixelSize: 9; wrapMode: Text.WordWrap }
+                    }
+                }
+                Dialog {
+                    id: packageDialog; property string action: "install"; title: "Confirm " + action; modal: true
+                    standardButtons: Dialog.Yes | Dialog.No
+                    Label { width: 300; text: "Confirm Flatpak " + packageDialog.action + " for " + toolsView.packageAppId + " in your user account?"; wrapMode: Text.WordWrap }
+                    onAccepted: {
+                        let started = false
+                        if (action === "install") started = SystemBridge.installFlatpak(toolsView.packageAppId)
+                        else if (action === "update") started = SystemBridge.updateFlatpak(toolsView.packageAppId)
+                        else started = SystemBridge.uninstallFlatpak(toolsView.packageAppId)
+                        toolsView.packageBusy = started
+                        toolsView.packageMessage = started ? "Operation started..." : "Could not start; check the ID, Flatpak availability, or running operation."
+                    }
+                }
+                Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.max(96, reportText.implicitHeight + 28)
                     radius: 9; color: "#1a2531"; border.color: "#293746"
