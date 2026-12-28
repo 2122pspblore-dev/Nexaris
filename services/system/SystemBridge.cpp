@@ -7,6 +7,7 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QRegularExpression>
+#include <QFileInfo>
 
 SystemBridge::SystemBridge(QObject *parent) : QObject(parent)
 {
@@ -158,6 +159,30 @@ bool SystemBridge::setPowerProfile(const QString &profile)
                                    {"set", profile});
     if (ok) refresh();
     return ok;
+}
+
+bool SystemBridge::createDirectory(const QUrl &folderUrl, const QString &name)
+{
+    const QString clean = name.trimmed();
+    if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
+        clean.contains('/') || clean.contains('\\\\') || clean.contains(QChar::Null)) return false;
+    const QString folder = folderUrl.toLocalFile();
+    QDir directory(folder);
+    if (!directory.exists() || directory.exists(clean)) return false;
+    return directory.mkdir(clean);
+}
+
+bool SystemBridge::renamePath(const QUrl &sourceUrl, const QString &newName)
+{
+    const QString clean = newName.trimmed();
+    if (clean.isEmpty() || clean == QStringLiteral(".") || clean == QStringLiteral("..") ||
+        clean.contains('/') || clean.contains('\\\\') || clean.contains(QChar::Null)) return false;
+    const QString source = sourceUrl.toLocalFile();
+    const QFileInfo info(source);
+    if (!info.exists() || info.fileName().isEmpty()) return false;
+    QDir parent(info.absolutePath());
+    if (parent.exists(clean)) return false;
+    return parent.rename(info.fileName(), clean);
 }
 
 QString SystemBridge::flatpakInventory() const
