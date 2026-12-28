@@ -2,6 +2,8 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QUrl>
+#include <QQmlContext>
+#include "../../services/system/SystemBridge.h"
 
 int main(int argc, char *argv[])
 {
@@ -13,6 +15,8 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle("Basic");
 
     QQmlApplicationEngine engine;
+    SystemBridge systemBridge;
+    engine.rootContext()->setContextProperty("SystemBridge", &systemBridge);
     const QUrl mainUrl(u"qrc:/qt/qml/Nexaris/shell/Main.qml"_qs);
 
     QObject::connect(
