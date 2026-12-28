@@ -8,6 +8,9 @@ Item {
     id: files
     property url currentFolder: StandardPaths.writableLocation(StandardPaths.HomeLocation)
     property string searchQuery: ""
+    property url selectedItemUrl: ""
+    property string selectedItemName: ""
+    property string operationMessage: ""
 
     FolderListModel {
         id: directoryModel
@@ -27,6 +30,8 @@ Item {
 
         RowLayout {
             Layout.fillWidth: true
+            Button { text: "New folder"; onClicked: newFolderDialog.open() }
+            Button { text: "Rename"; enabled: files.selectedItemUrl.toString().length > 0; onClicked: { renameField.text = files.selectedItemName; renameDialog.open() } }
             ToolButton {
                 text: "↑"
                 enabled: directoryModel.folder.toString() !== "file:///"
@@ -101,7 +106,7 @@ Item {
                 visible: fileName.toLowerCase().indexOf(files.searchQuery.toLowerCase()) !== -1
                 height: visible ? 42 : 0
                 radius: 7
-                color: rowMouse.containsMouse ? "#283b4a58" : "transparent"
+                color: files.selectedItemUrl.toString() === fileURL.toString() ? "#354a5b6b" : (rowMouse.containsMouse ? "#283b4a58" : "transparent")
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10
@@ -130,6 +135,7 @@ Item {
                     id: rowMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    onClicked: { files.selectedItemUrl = fileURL; files.selectedItemName = fileName }
                     onDoubleClicked: {
                         if (fileIsDir) {
                             files.currentFolder = fileURL
@@ -148,10 +154,33 @@ Item {
             }
         }
 
-        Label {
-            text: files.searchQuery.length ? "Filtering " + directoryModel.count + " entries by name" : directoryModel.count + " items · Double-click to open"
-            color: "#7f8c9a"
-            font.pixelSize: 10
+        Label { text: files.operationMessage; color: "#d5b98e"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+    }
+    Dialog {
+        id: newFolderDialog
+        title: "Create folder"
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: TextField { id: newFolderField; placeholderText: "Folder name"; selectByMouse: true }
+        onOpened: newFolderField.text = ""
+        onAccepted: {
+            const ok = SystemBridge.createDirectory(files.currentFolder, newFolderField.text)
+            files.operationMessage = ok ? "Folder created." : "Could not create folder. Check the name and write permissions."
+            directoryModel.folder = files.currentFolder
+        }
+    }
+    Dialog {
+        id: renameDialog
+        title: "Rename item"
+        modal: true
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: TextField { id: renameField; placeholderText: "New name"; selectByMouse: true }
+        onAccepted: {
+            const ok = SystemBridge.renamePath(files.selectedItemUrl, renameField.text)
+            files.operationMessage = ok ? "Item renamed." : "Could not rename item. Check the name, destination, and permissions."
+            files.selectedItemUrl = ""
+            files.selectedItemName = ""
+            directoryModel.folder = files.currentFolder
         }
     }
 }
