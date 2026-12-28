@@ -17,6 +17,14 @@ private slots:
         QVERIFY(QDir(temp.path()).exists(QStringLiteral("NewFolder")));
     }
 
+    void rejectsNonLocalFileUrls()
+    {
+        SystemBridge bridge;
+        QVERIFY(!bridge.createDirectory(QUrl(QStringLiteral("https://example.com/")), QStringLiteral("Bad")));
+        QVERIFY(!bridge.createDirectory(QUrl(), QStringLiteral("Bad")));
+        QVERIFY(!bridge.renamePath(QUrl(QStringLiteral("https://example.com/file.txt")), QStringLiteral("renamed.txt")));
+    }
+
     void rejectsTraversalNames()
     {
         QTemporaryDir temp;
