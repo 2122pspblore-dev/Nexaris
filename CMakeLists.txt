@@ -30,7 +30,7 @@ qt_add_qml_module(nexaris-shell
         applications/system/SystemToolsView.qml
 )
 
-target_link_libraries(nexaris-shell PRIVATE
+target_include_directories(nexaris-shell PRIVATE services/system)\n\ntarget_link_libraries(nexaris-shell PRIVATE
     Qt6::Quick
     Qt6::QuickControls2
 )
