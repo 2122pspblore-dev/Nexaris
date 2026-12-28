@@ -4,7 +4,7 @@
 
 Nexaris is a next-generation hybrid Linux operating system focused on premium design, powerful functionality, and a seamless desktop experience. It pairs the maturity of the Linux ecosystem with a purpose-built Qt/QML desktop shell, thoughtful system integration, and a cohesive application experience.
 
-> **Status:** Alpha 0.1 — desktop foundation in active development.
+> **Status:** Alpha 0.2 — desktop shell prototype in active development.
 
 ## Vision
 
@@ -48,14 +48,15 @@ cmake --build build
 ./build/nexaris-shell
 ```
 
-The first prototype is designed to run as a normal desktop application for development and testing. Integration as a Wayland desktop shell comes later, after the UI and interactions are stable.
+The prototype is designed to run as a normal desktop application for development and testing. The launcher search, panel toggles, sliders, and window controls currently demonstrate shell-side interactions; hardware controls, real application launching, and Wayland session integration are not connected yet. Integration as a Wayland desktop shell comes after the UI and platform services are validated.
 
 ## Roadmap
 
 - [x] Establish project identity and hybrid architecture
 - [x] Create the initial Qt/QML desktop foundation
-- [ ] Add a functional application launcher and desktop shortcuts
-- [ ] Add real application launching and taskbar tracking
+- [x] Add searchable application launcher and interactive desktop controls
+- [x] Add taskbar app selection and prototype window interactions
+- [ ] Connect application entries to real installed applications
 - [ ] Integrate KWin/Wayland session behavior
 - [ ] Build Files, Settings, and System Monitor
 - [ ] Implement Quick Center system controls
