@@ -9,7 +9,7 @@ usage() {
 Nexaris Compatibility Tools
 Usage:
   nexaris-compat detect
-  nexaris-compat install <wine|qemu|dosbox|scummvm|waydroid>
+  nexaris-compat install <wine|qemu|dosbox|scummvm|waydroid|gaming>
   nexaris-compat wine-run <application.exe> [arguments...]
   nexaris-compat wine-prefix <name>
   nexaris-compat help
@@ -48,19 +48,19 @@ detect() {
 
 install_runtime() {
   require_command pacman
-  local packages=""
+  local -a packages=()
   case "$1" in
-    wine) packages="wine wine-mono winetricks" ;;
-    qemu) packages="qemu-desktop virt-manager libvirt dnsmasq" ;;
-    dosbox) packages="dosbox" ;;
-    scummvm) packages="scummvm" ;;
-    waydroid) packages="waydroid" ;;
+    wine) packages=(wine wine-mono winetricks) ;;
+    qemu) packages=(qemu-desktop virt-manager libvirt dnsmasq) ;;
+    dosbox) packages=(dosbox) ;;
+    scummvm) packages=(scummvm) ;;
+    waydroid) packages=(waydroid) ;;
+    gaming) packages=(gamescope gamemode) ;;
     *) usage; exit 2 ;;
   esac
-  printf 'Requested packages: %s\n' "$packages"
+  printf 'Requested packages: %s\n' "${packages[*]}"
   echo "Review the package transaction before confirming it."
-  # Package names above are fixed constants, not user-provided arguments.
-  sudo pacman -S --needed $packages
+  sudo pacman -S --needed "${packages[@]}"
 }
 
 wine_run() {
