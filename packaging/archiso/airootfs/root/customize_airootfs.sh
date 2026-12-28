@@ -4,6 +4,7 @@ set -Eeuo pipefail
 # This script runs as root inside the Archiso image root.
 install -Dm755 /root/nexaris-shell /usr/bin/nexaris-shell
 install -Dm755 /root/nexaris-update /usr/bin/nexaris-update
+install -Dm755 /root/nexaris-compat /usr/bin/nexaris-compat
 install -Dm644 /root/nexaris-update-check.service /usr/lib/systemd/system/nexaris-update-check.service
 install -Dm644 /root/nexaris-update-check.timer /usr/lib/systemd/system/nexaris-update-check.timer
 
@@ -39,4 +40,4 @@ systemctl enable power-profiles-daemon.service
 systemctl enable sddm.service
 systemctl enable nexaris-update-check.timer
 
-rm -f /root/nexaris-shell /root/nexaris-update /root/nexaris-update-check.service /root/nexaris-update-check.timer
+rm -f /root/nexaris-shell /root/nexaris-update /root/nexaris-compat /root/nexaris-update-check.service /root/nexaris-update-check.timer
