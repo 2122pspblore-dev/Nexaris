@@ -7,6 +7,11 @@ Item {
     property string appName: "System"
     property var detected: SystemBridge.integrations()
     property string report: ""
+    property string packageQuery: ""
+    property string packageResults: ""
+    property string packageMessage: ""
+    property string packageAppId: ""
+    property bool packageBusy: false
 
     function refreshReport() {
         detected = SystemBridge.integrations()
@@ -16,6 +21,11 @@ Item {
         else report = ""
     }
     Component.onCompleted: refreshReport()
+    Connections {
+        target: SystemBridge
+        function onFlatpakSearchFinished(output, error) { toolsView.packageBusy = false; toolsView.packageResults = output; toolsView.packageMessage = error.length ? error : "Search complete." }
+        function onFlatpakOperationFinished(operation, success, details) { toolsView.packageBusy = false; toolsView.packageMessage = operation + (success ? " completed. " : " failed. ") + details; toolsView.refreshReport() }
+    }
 
     Rectangle { anchors.fill: parent; color: "#111923" }
     ColumnLayout {
