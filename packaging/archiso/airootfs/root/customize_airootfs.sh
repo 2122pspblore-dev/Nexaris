@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# This script runs as root inside the Archiso image root.
+install -Dm755 /root/nexaris-shell /usr/bin/nexaris-shell
+install -Dm755 /root/nexaris-update /usr/bin/nexaris-update
+install -Dm644 /root/nexaris-update-check.service /usr/lib/systemd/system/nexaris-update-check.service
+install -Dm644 /root/nexaris-update-check.timer /usr/lib/systemd/system/nexaris-update-check.timer
+
+useradd --create-home --groups wheel,audio,video,storage,optical --shell /bin/bash nexaris
+passwd --delete nexaris
+
+install -d -m755 /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-nexaris-live.conf <<'EOF'
+[Autologin]
+User=nexaris
+Session=plasma
+Relogin=false
+
+[General]
+DisplayServer=wayland
+EOF
+
+install -d -o nexaris -g nexaris -m755 /home/nexaris/.config/autostart
+cat > /home/nexaris/.config/autostart/nexaris-shell.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Nexaris Desktop
+Comment=Start the Nexaris desktop shell
+Exec=/usr/bin/nexaris-shell
+Terminal=false
+X-KDE-autostart-after=panel
+EOF
+chown nexaris:nexaris /home/nexaris/.config/autostart/nexaris-shell.desktop
+
+systemctl enable NetworkManager.service
+systemctl enable bluetooth.service
+systemctl enable power-profiles-daemon.service
+systemctl enable sddm.service
+systemctl enable nexaris-update-check.timer
+
+rm -f /root/nexaris-shell /root/nexaris-update /root/nexaris-update-check.service /root/nexaris-update-check.timer
