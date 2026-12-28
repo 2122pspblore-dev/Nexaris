@@ -5,52 +5,97 @@ import QtQuick.Layouts
 Item {
     id: panel
     signal dismissed()
-    width: 340
-    height: 410
+    width: 352
+    height: 446
+    property var toggles: [
+        { name: "Wi-Fi", glyph: "◉", enabled: true, detail: "Connected" },
+        { name: "Bluetooth", glyph: "ᛒ", enabled: true, detail: "On" },
+        { name: "Night light", glyph: "☼", enabled: false, detail: "Off" },
+        { name: "Do not disturb", glyph: "⊖", enabled: false, detail: "Off" }
+    ]
 
     Rectangle {
         anchors.fill: parent
         radius: 22
-        color: "#ed171c25"
-        border.color: "#66ffffff"
+        color: "#f0192029"
+        border.color: "#43ffffff"
     }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 20
-        spacing: 14
+        spacing: 15
+
         RowLayout {
-            Text { text: "Quick Center"; color: "#f2f5f9"; font.pixelSize: 18; font.bold: true }
+            Label { text: "Quick Center"; color: "#f0f3f6"; font.pixelSize: 18; font.weight: Font.DemiBold }
             Item { Layout.fillWidth: true }
-            Button { text: "×"; onClicked: panel.dismissed() }
+            ToolButton { text: "×"; onClicked: panel.dismissed() }
         }
+
         GridLayout {
-            columns: 2
             Layout.fillWidth: true
-            columnSpacing: 10
-            rowSpacing: 10
+            columns: 2
+            columnSpacing: 9
+            rowSpacing: 9
             Repeater {
-                model: ["Wi-Fi", "Bluetooth", "Night light", "Do not disturb"]
+                model: panel.toggles
                 delegate: Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 66
-                    radius: 13
-                    color: "#35ffffff"
-                    border.color: "#25ffffff"
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 8
-                        Text { text: "●"; color: "#f0b36d"; font.pixelSize: 12 }
-                        Text { text: modelData; color: "#edf2f8"; font.pixelSize: 12 }
+                    Layout.preferredHeight: 67
+                    radius: 12
+                    color: modelData.enabled ? "#354b5a69" : "#202a3541"
+                    border.color: modelData.enabled ? "#40ffffff" : "#20ffffff"
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 9
+                        Label { text: modelData.glyph; color: modelData.enabled ? "#e9c39a" : "#9ba8b6"; font.pixelSize: 18 }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Label { text: modelData.name; color: "#edf1f5"; font.pixelSize: 11; elide: Text.ElideRight }
+                            Label { text: modelData.enabled ? modelData.detail : "Off"; color: "#9aa6b4"; font.pixelSize: 9 }
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            var copy = panel.toggles.slice()
+                            copy[index] = Object.assign({}, copy[index], { enabled: !copy[index].enabled, detail: !copy[index].enabled ? "On" : "Off" })
+                            panel.toggles = copy
+                        }
                     }
                 }
             }
         }
-        Text { text: "BRIGHTNESS"; color: "#aab6c5"; font.pixelSize: 10 }
-        Slider { Layout.fillWidth: true; from: 0; to: 100; value: 72 }
-        Text { text: "VOLUME"; color: "#aab6c5"; font.pixelSize: 10 }
-        Slider { Layout.fillWidth: true; from: 0; to: 100; value: 58 }
+
+        Rectangle { Layout.fillWidth: true; height: 1; color: "#27ffffff" }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            RowLayout {
+                Label { text: "Brightness"; color: "#cbd3dc"; font.pixelSize: 11 }
+                Item { Layout.fillWidth: true }
+                Label { text: Math.round(brightness.value) + "%"; color: "#8f9baa"; font.pixelSize: 10 }
+            }
+            Slider { id: brightness; Layout.fillWidth: true; from: 0; to: 100; value: 72 }
+        }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            RowLayout {
+                Label { text: "Volume"; color: "#cbd3dc"; font.pixelSize: 11 }
+                Item { Layout.fillWidth: true }
+                Label { text: Math.round(volume.value) + "%"; color: "#8f9baa"; font.pixelSize: 10 }
+            }
+            Slider { id: volume; Layout.fillWidth: true; from: 0; to: 100; value: 58 }
+        }
         Item { Layout.fillHeight: true }
-        Text { text: "Nexaris Alpha 0.1"; color: "#8e9bab"; font.pixelSize: 10 }
+        RowLayout {
+            Label { text: Qt.formatDateTime(new Date(), "dddd, d MMMM"); color: "#a0acb9"; font.pixelSize: 10 }
+            Item { Layout.fillWidth: true }
+            Label { text: "Nexaris Alpha 0.2"; color: "#788695"; font.pixelSize: 9 }
+        }
     }
 }
