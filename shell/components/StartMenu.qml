@@ -17,7 +17,13 @@ Item {
         { name: "Calculator", category: "Utilities", glyph: "▦", detail: "Quick calculations" },
         { name: "Terminal", category: "System", glyph: ">_", detail: "Command line" },
         { name: "System Monitor", category: "System", glyph: "⌁", detail: "View system activity" },
-        { name: "Music", category: "Media", glyph: "♫", detail: "Your music library" },\n        { name: "Control Center", category: "System", glyph: "☷", detail: "System settings and devices" },\n        { name: "Performance", category: "System", glyph: "⌁", detail: "Live resource monitor" },\n        { name: "App Store", category: "Applications", glyph: "▣", detail: "Installed application inventory" },\n        { name: "Gaming", category: "Games", glyph: "⌖", detail: "Gaming component status" },\n        { name: "Security", category: "System", glyph: "◇", detail: "Firewall and security status" },\n        { name: "Recovery", category: "System", glyph: "↶", detail: "Snapshot and recovery status" }
+        { name: "Music", category: "Media", glyph: "♫", detail: "Your music library" },
+        { name: "Control Center", category: "System", glyph: "☷", detail: "System settings and devices" },
+        { name: "Performance", category: "System", glyph: "⌁", detail: "Live resource monitor" },
+        { name: "App Store", category: "Applications", glyph: "▣", detail: "Installed application inventory" },
+        { name: "Gaming", category: "Games", glyph: "⌖", detail: "Gaming component status" },
+        { name: "Security", category: "System", glyph: "◇", detail: "Firewall and security status" },
+        { name: "Recovery", category: "System", glyph: "↶", detail: "Snapshot and recovery status" }
     ]
     property string query: ""
 
