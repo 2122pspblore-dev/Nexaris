@@ -9,8 +9,8 @@ Item {
     property bool maximized: false
     property real restoreX: 0
     property real restoreY: 0
-    property real restoreWidth: 680
-    property real restoreHeight: 460
+    property real restoreWidth: 760
+    property real restoreHeight: 520
     width: maximized ? parent.width - 36 : restoreWidth
     height: maximized ? parent.height - 100 : restoreHeight
     x: maximized ? 18 : restoreX
@@ -48,14 +48,25 @@ Item {
             }
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#25ffffff" }
-        Item {
+        Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            sourceComponent: window.appName === "Files" ? filesComponent : placeholderComponent
+        }
+    }
+
+    Component {
+        id: filesComponent
+        FilesView { }
+    }
+    Component {
+        id: placeholderComponent
+        Item {
             Column {
                 anchors.centerIn: parent
                 spacing: 8
                 Label { anchors.horizontalCenter: parent.horizontalCenter; text: window.appName; color: "#e9edf2"; font.pixelSize: 20; font.weight: Font.Medium }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: "This application is part of the Nexaris desktop preview."; color: "#9ba8b6"; font.pixelSize: 11 }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: "This application is not implemented yet."; color: "#9ba8b6"; font.pixelSize: 11 }
             }
         }
     }
