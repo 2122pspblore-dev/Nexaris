@@ -76,10 +76,15 @@ Item {
         id: galleryComponent
         GalleryView { }
     }
-    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]\n    property var productivityApps: ["Update Center", "Device Manager", "Network Manager", "Power Manager", "Clipboard History", "Screenshot Studio", "Archive Manager", "Terminal", "Disk Manager", "System Information", "Controller Manager", "Backup Center", "Firewall Manager", "Accessibility Center", "Compatibility Center", "Virtual Desktops", "Window Management", "Theme Manager", "Notification Center"]
+    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]
+    property var productivityApps: ["Update Center", "Device Manager", "Network Manager", "Power Manager", "Clipboard History", "Screenshot Studio", "Archive Manager", "Terminal", "Disk Manager", "System Information", "Controller Manager", "Backup Center", "Firewall Manager", "Accessibility Center", "Compatibility Center", "Virtual Desktops", "Window Management", "Theme Manager", "Notification Center"]
     Component {
         id: systemToolsComponent
         SystemToolsView { appName: window.appName }
+    }
+    Component {
+        id: productivityComponent
+        ProductivityView { appName: window.appName }
     }
     Component {
         id: placeholderComponent
