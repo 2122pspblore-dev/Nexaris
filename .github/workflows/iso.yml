@@ -38,7 +38,7 @@ jobs:
               sed -i "s/^iso_name=.*/iso_name=\"nexaris\"/" "$PROFILE/profiledef.sh"
               sed -i "s/^iso_label=.*/iso_label=\"NEXARIS_$(date +%Y%m)\"/" "$PROFILE/profiledef.sh"
               sed -i "s/^iso_publisher=.*/iso_publisher=\"Nexaris Project <https:\/\/github.com\/2122pspblore-dev\/Nexaris>\"/" "$PROFILE/profiledef.sh"
-              sed -i "s/^iso_application=.*/iso_application=\"Nexaris Live Desktop\"/" "$PROFILE/profiledef.sh"
+              sed -i "s/^iso_application=.*/iso_application=\"Nexaris Live Desktop and Installer\"/" "$PROFILE/profiledef.sh"
               sed -i "s/^install_dir=.*/install_dir=\"nexaris\"/" "$PROFILE/profiledef.sh"
 
               cat /work/packaging/archiso/packages.x86_64 >> "$PROFILE/packages.x86_64"
@@ -49,6 +49,10 @@ jobs:
               install -Dm755 /work/packaging/arch/nexaris-compat "$PROFILE/airootfs/root/nexaris-compat"
               install -Dm644 /work/packaging/arch/nexaris-update-check.service "$PROFILE/airootfs/root/nexaris-update-check.service"
               install -Dm644 /work/packaging/arch/nexaris-update-check.timer "$PROFILE/airootfs/root/nexaris-update-check.timer"
+              install -Dm755 /work/packaging/arch/nexaris-installer "$PROFILE/airootfs/root/nexaris-installer"
+              install -Dm755 /work/packaging/arch/nexaris-postinstall.sh "$PROFILE/airootfs/root/nexaris-postinstall.sh"
+              install -Dm644 /work/packaging/arch/nexaris-archinstall.json "$PROFILE/airootfs/root/nexaris-archinstall.json"
+              install -Dm644 /work/packaging/arch/nexaris-installer.desktop "$PROFILE/airootfs/root/nexaris-installer.desktop"
               chmod +x "$PROFILE/airootfs/root/customize_airootfs.sh"
 
               mkarchiso -v -w /tmp/nexaris-work -o /work/out "$PROFILE"
