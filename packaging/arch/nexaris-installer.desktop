@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Nexaris
+Comment=Install Nexaris onto a disk using the guided installer
+Exec=konsole -e /usr/bin/nexaris-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;
