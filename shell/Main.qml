@@ -8,6 +8,8 @@ ApplicationWindow {
     minimumWidth: 1000
     minimumHeight: 650
     visible: true
+    visibility: Window.FullScreen
+    flags: Qt.FramelessWindowHint
     title: "Nexaris"
     color: "#10141c"
     palette.window: "#10141c"

@@ -11,6 +11,7 @@ Item {
     property url selectedItemUrl: ""
     property string selectedItemName: ""
     property string operationMessage: ""
+    property var diskItems: SystemBridge.diskDevices()
 
     FolderListModel {
         id: directoryModel
@@ -22,6 +23,8 @@ Item {
         sortField: FolderListModel.Name
         sortReversed: false
     }
+
+    Timer { interval: 5000; running: true; repeat: true; onTriggered: files.diskItems = SystemBridge.diskDevices() }
 
     ColumnLayout {
         anchors.fill: parent
@@ -91,66 +94,94 @@ Item {
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: "#253441" }
 
-        ListView {
-            id: entries
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            model: directoryModel
-            spacing: 2
-            delegate: Rectangle {
-                required property string fileName
-                required property url fileURL
-                required property bool fileIsDir
-                width: entries.width
-                visible: fileName.toLowerCase().indexOf(files.searchQuery.toLowerCase()) !== -1
-                height: visible ? 42 : 0
-                radius: 7
-                color: files.selectedItemUrl.toString() === fileURL.toString() ? "#354a5b6b" : (rowMouse.containsMouse ? "#283b4a58" : "transparent")
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 10
-                    Label {
-                        text: fileIsDir ? "▰" : "▤"
-                        color: fileIsDir ? "#e8bd7d" : "#9eb5c8"
-                        font.pixelSize: 16
+        RowLayout {
+            Layout.fillWidth: true; Layout.fillHeight: true; spacing: 10
+            Rectangle {
+                Layout.preferredWidth: 188; Layout.fillHeight: true
+                radius: 10; color: "#18232e"; border.color: "#293746"
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 9; spacing: 6
+                    Label { text: "DEVICES & VOLUMES"; color: "#9aa8b6"; font.pixelSize: 9; font.bold: true }
+                    ListView {
+                        Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4
+                        model: files.diskItems
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: ListView.view.width; height: 58; radius: 8
+                            color: driveMouse.containsMouse ? "#293b4b5a" : "#202b37"
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 7; spacing: 2
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: (modelData.type === "disk" ? "▰  " : "▱  ") + modelData.displayName
+                                    color: "#e5ebf1"; font.pixelSize: 10; elide: Text.ElideRight
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.sizeLabel + "  ·  " + modelData.type + (modelData.primaryMount ? "  ·  mounted" : "  ·  not mounted")
+                                    color: "#96a5b3"; font.pixelSize: 8; elide: Text.ElideRight
+                                }
+                                Label {
+                                    Layout.fillWidth: true; visible: !!modelData.primaryMount
+                                    text: modelData.primaryMount || ""
+                                    color: "#8494a3"; font.pixelSize: 8; elide: Text.ElideMiddle
+                                }
+                            }
+                            MouseArea {
+                                id: driveMouse
+                                anchors.fill: parent; hoverEnabled: true
+                                onClicked: {
+                                    const mount = String(modelData.primaryMount || "")
+                                    if (mount.length) {
+                                        files.currentFolder = "file://" + mount + (mount.endsWith("/") ? "" : "/")
+                                        files.operationMessage = "Opened " + modelData.displayName
+                                    } else {
+                                        files.operationMessage = modelData.displayName + " is detected but is not mounted. Use a disk utility to mount it."
+                                    }
+                                }
+                            }
+                        }
+                        Label {
+                            anchors.centerIn: parent; visible: files.diskItems.length === 0
+                            text: "No block devices detected"; color: "#8794a2"; font.pixelSize: 9; wrapMode: Text.WordWrap
+                        }
                     }
-                    Label {
-                        text: fileName
-                        color: "#e5eaf0"
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
-                    Label {
-                        text: fileIsDir ? "Folder" : "File"
-                        color: "#8492a1"
-                        font.pixelSize: 10
-                        width: 75
-                    }
+                    Button { Layout.fillWidth: true; text: "Refresh devices"; onClicked: files.diskItems = SystemBridge.diskDevices() }
                 }
-                MouseArea {
-                    id: rowMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: { files.selectedItemUrl = fileURL; files.selectedItemName = fileName }
-                    onDoubleClicked: {
-                        if (fileIsDir) {
-                            files.currentFolder = fileURL
-                        } else {
-                            Qt.openUrlExternally(fileURL)
+            }
+            ListView {
+                id: entries
+                Layout.fillWidth: true; Layout.fillHeight: true
+                clip: true; model: directoryModel; spacing: 2
+                delegate: Rectangle {
+                    required property string fileName
+                    required property url fileURL
+                    required property bool fileIsDir
+                    width: entries.width
+                    visible: fileName.toLowerCase().indexOf(files.searchQuery.toLowerCase()) !== -1
+                    height: visible ? 42 : 0
+                    radius: 7
+                    color: files.selectedItemUrl.toString() === fileURL.toString() ? "#354a5b6b" : (rowMouse.containsMouse ? "#283b4a58" : "transparent")
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 10
+                        Label { text: fileIsDir ? "▰" : "▤"; color: fileIsDir ? "#e8bd7d" : "#9eb5c8"; font.pixelSize: 16 }
+                        Label { text: fileName; color: "#e5eaf0"; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true }
+                        Label { text: fileIsDir ? "Folder" : "File"; color: "#8492a1"; font.pixelSize: 10; width: 75 }
+                    }
+                    MouseArea {
+                        id: rowMouse
+                        anchors.fill: parent; hoverEnabled: true
+                        onClicked: { files.selectedItemUrl = fileURL; files.selectedItemName = fileName }
+                        onDoubleClicked: {
+                            if (fileIsDir) files.currentFolder = fileURL
+                            else Qt.openUrlExternally(fileURL)
                         }
                     }
                 }
-            }
-            Label {
-                anchors.centerIn: parent
-                visible: directoryModel.count === 0
-                text: "This folder is empty"
-                color: "#8794a2"
-                font.pixelSize: 12
+                Label {
+                    anchors.centerIn: parent; visible: directoryModel.count === 0
+                    text: "This folder is empty"; color: "#8794a2"; font.pixelSize: 12
+                }
             }
         }
 

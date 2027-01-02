@@ -8,12 +8,16 @@
 #include <QDir>
 #include <QRegularExpression>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <functional>
 
 SystemBridge::SystemBridge(QObject *parent) : QObject(parent)
 {
     refresh();
     connect(&m_timer, &QTimer::timeout, this, &SystemBridge::refresh);
-    m_timer.start(2000);
+    m_timer.start(1000);
 }
 
 QVariantMap SystemBridge::metrics() const { return m_metrics; }
@@ -421,6 +425,84 @@ QString SystemBridge::snapshotStatus() const
 }
 
 
+QVariantList SystemBridge::diskDevices() const
+{
+    QVariantList devices;
+    if (!commandExists("lsblk")) return devices;
+
+    QProcess process;
+    process.setProgram(QStandardPaths::findExecutable("lsblk"));
+    process.setArguments({"--json", "--bytes", "--paths",
+                          "--output", "NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,LABEL,MODEL,RM"});
+    process.start();
+    if (!process.waitForStarted(1200) || !process.waitForFinished(3500)) {
+        process.kill();
+        process.waitForFinished();
+        return devices;
+    }
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
+        return devices;
+
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(process.readAllStandardOutput(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject())
+        return devices;
+
+    std::function<void(const QJsonObject &, int)> appendDevice;
+    appendDevice = [&](const QJsonObject &node, int depth) {
+        const QString path = node.value("name").toString();
+        if (path.isEmpty()) return;
+        const QString type = node.value("type").toString();
+        const QString model = node.value("model").toString().trimmed();
+        const quint64 bytes = node.value("size").toVariant().toULongLong();
+        QString sizeLabel;
+        if (bytes >= 1073741824ULL)
+            sizeLabel = QString::number(double(bytes) / 1073741824.0, 'f', 1) + " GiB";
+        else if (bytes >= 1048576ULL)
+            sizeLabel = QString::number(double(bytes) / 1048576.0, 'f', 0) + " MiB";
+        else
+            sizeLabel = QString::number(bytes / 1024ULL) + " KiB";
+
+        QStringList mounts;
+        const QJsonValue mountValue = node.value("mountpoints");
+        if (mountValue.isArray()) {
+            for (const QJsonValue &mount : mountValue.toArray()) {
+                const QString value = mount.toString().trimmed();
+                if (!value.isEmpty()) mounts.append(value);
+            }
+        } else if (mountValue.isString() && !mountValue.toString().trimmed().isEmpty()) {
+            mounts.append(mountValue.toString().trimmed());
+        }
+
+        QVariantMap item;
+        item.insert("path", path);
+        item.insert("name", QFileInfo(path).fileName());
+        item.insert("displayName", type == "disk" && !model.isEmpty() ? model : QFileInfo(path).fileName());
+        item.insert("model", model);
+        item.insert("type", type);
+        item.insert("filesystem", node.value("fstype").toString());
+        item.insert("label", node.value("label").toString());
+        item.insert("sizeBytes", QVariant::fromValue<qulonglong>(bytes));
+        item.insert("sizeLabel", sizeLabel);
+        item.insert("mountPoints", mounts.join(", "));
+        item.insert("primaryMount", mounts.isEmpty() ? QString() : mounts.first());
+        item.insert("removable", node.value("rm").toVariant().toInt() != 0);
+        item.insert("indent", depth);
+        devices.append(item);
+
+        const QJsonArray children = node.value("children").toArray();
+        for (const QJsonValue &child : children) {
+            if (child.isObject()) appendDevice(child.toObject(), depth + 1);
+        }
+    };
+
+    const QJsonArray blockDevices = document.object().value("blockdevices").toArray();
+    for (const QJsonValue &device : blockDevices) {
+        if (device.isObject()) appendDevice(device.toObject(), 0);
+    }
+    return devices;
+}
+
 QString SystemBridge::diskInventory() const
 {
     if (!commandExists("lsblk")) return QStringLiteral("lsblk is not installed.");
@@ -449,6 +531,32 @@ QString SystemBridge::systemInformation() const
     return lines.join(QChar(10));
 }
 
+bool SystemBridge::launchBrowser(const QString &address)
+{
+    QString input = address.trimmed();
+    if (input.isEmpty() || input.size() > 2048 || input.contains(QChar::Null))
+        return false;
+
+    if (!input.startsWith("http://", Qt::CaseInsensitive) &&
+        !input.startsWith("https://", Qt::CaseInsensitive)) {
+        if (input.contains("://") || input.contains(':'))
+            return false;
+        input = "https://" + input;
+    }
+
+    const QUrl url(input, QUrl::StrictMode);
+    const QString scheme = url.scheme().toLower();
+    if (!url.isValid() || url.host().isEmpty() ||
+        (scheme != "http" && scheme != "https"))
+        return false;
+
+    QString browser = QStandardPaths::findExecutable("firefox");
+    if (browser.isEmpty())
+        browser = QStandardPaths::findExecutable("xdg-open");
+    if (browser.isEmpty()) return false;
+    return QProcess::startDetached(browser, {url.toString(QUrl::FullyEncoded)});
+}
+
 bool SystemBridge::launchDesktopTool(const QString &action)
 {
     // Fixed allowlist only: no arbitrary shell command or user-supplied arguments.
@@ -469,6 +577,12 @@ bool SystemBridge::launchDesktopTool(const QString &action)
         if (program.isEmpty()) systemSettings("kcm_bluetooth");
     }
     else if (action == "power") systemSettings("kcm_powerdevil");
+    else if (action == "sound") {
+        program = QStandardPaths::findExecutable("pavucontrol");
+        if (program.isEmpty()) systemSettings("kcm_pulseaudio");
+    }
+    else if (action == "keyboard") systemSettings("kcm_keyboard");
+    else if (action == "mouse") systemSettings("kcm_mouse");
     else if (action == "screenshot") program = QStandardPaths::findExecutable("spectacle");
     else if (action == "record") {
         program = QStandardPaths::findExecutable("kooha");

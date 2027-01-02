@@ -29,6 +29,7 @@ qt_add_qml_module(nexaris-shell
         shell/components/QuickCenter.qml
         shell/components/AppWindow.qml
         applications/files/FilesView.qml
+        applications/browser/BrowserView.qml
         applications/settings/SettingsView.qml
         applications/calculator/CalculatorView.qml
         applications/gallery/GalleryView.qml

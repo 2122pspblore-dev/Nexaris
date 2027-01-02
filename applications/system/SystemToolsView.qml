@@ -27,6 +27,12 @@ Item {
         else report = ""
     }
     Component.onCompleted: refreshReport()
+    Timer {
+        interval: 1000
+        repeat: true
+        running: toolsView.appName === "Performance"
+        onTriggered: toolsView.report = SystemBridge.processInventory()
+    }
     Connections {
         target: SystemBridge
         function onFlatpakSearchFinished(output, error) { toolsView.packageBusy = false; toolsView.packageResults = output; toolsView.packageMessage = error.length ? error : "Search complete." }
@@ -47,6 +53,14 @@ Item {
                 Label { text: "Linux system integration"; color: "#8e9baa"; font.pixelSize: 10 }
             }
             Item { Layout.fillWidth: true }
+            Button {
+                visible: toolsView.appName === "Performance"
+                text: "Open full monitor"
+                onClicked: {
+                    const ok = SystemBridge.launchDesktopTool("monitor")
+                    toolsView.packageMessage = ok ? "System Monitor opened." : "The platform System Monitor could not be started."
+                }
+            }
             ToolButton { text: "↻"; onClicked: toolsView.refreshReport(); ToolTip.visible: hovered; ToolTip.text: "Refresh status" }
         }
 
@@ -232,7 +246,7 @@ Item {
         }
 
         Label {
-            text: toolsView.appName === "Performance" ? "Live resource overview (updates every 2 seconds)" :
+            text: toolsView.appName === "Performance" ? "Live resource overview (refreshes every second)" :
                   toolsView.appName === "Control Center" ? "Detected system service interfaces" :
                   toolsView.appName === "App Store" ? "Installed Flatpak applications" :
                   toolsView.appName === "Gaming" ? "Gaming components detected on this system" :

@@ -4,12 +4,12 @@ The GitHub Actions ISO workflow starts from Archiso's official `releng`
 profile, adds the packages in `packages.x86_64`, builds the Nexaris Qt shell,
 and overlays the live-session customization in `airootfs/root`.
 
-The live image boots into KDE Plasma on Wayland and autologs into the temporary
-`nexaris` live account. The Nexaris shell starts automatically over the live
-desktop. This is an experimental preview image, not an installer and not a
-finished standalone desktop replacement.
+The live image autologs into a Nexaris-branded Wayland session. KWin remains the
+compositor/window manager, while the Nexaris shell runs fullscreen and replaces
+Plasma's visible desktop panel. The live image is an experimental preview, not
+a finished standalone desktop replacement or a disk installer.
 
-The image includes the remote-update command and a daily read-only update-check
+The image includes Firefox, an expanded Files device browser, and the remote-update command and a daily read-only update-check
 timer. System upgrades still require a deliberate terminal command and
 administrator authorization. Nexaris application release installation is not
 yet automated; see `docs/REMOTE_UPDATES.md`.

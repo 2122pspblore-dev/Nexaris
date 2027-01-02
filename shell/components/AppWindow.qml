@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../../applications/files"
+import "../../applications/browser"
 import "../../applications/settings"
 import "../../applications/calculator"
 import "../../applications/gallery"
@@ -56,10 +57,14 @@ Item {
         Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            sourceComponent: window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : systemApps.indexOf(window.appName) >= 0 ? systemToolsComponent : productivityApps.indexOf(window.appName) >= 0 ? productivityComponent : placeholderComponent
+            sourceComponent: window.appName === "Browser" ? browserComponent : window.appName === "Files" ? filesComponent : window.appName === "Settings" ? settingsComponent : window.appName === "Calculator" ? calculatorComponent : window.appName === "Gallery" ? galleryComponent : systemApps.indexOf(window.appName) >= 0 ? systemToolsComponent : productivityApps.indexOf(window.appName) >= 0 ? productivityComponent : placeholderComponent
         }
     }
 
+    Component {
+        id: browserComponent
+        BrowserView { }
+    }
     Component {
         id: filesComponent
         FilesView { }
@@ -76,11 +81,11 @@ Item {
         id: galleryComponent
         GalleryView { }
     }
-    property var systemApps: ["Control Center", "Performance", "App Store", "Gaming", "Security", "Recovery"]
+    property var systemApps: ["Control Center", "Performance", "System Monitor", "App Store", "Gaming", "Security", "Recovery"]
     property var productivityApps: ["Update Center", "Device Manager", "Network Manager", "Power Manager", "Clipboard History", "Screenshot Studio", "Archive Manager", "Terminal", "Disk Manager", "System Information", "Controller Manager", "Backup Center", "Firewall Manager", "Accessibility Center", "Compatibility Center", "Virtual Desktops", "Window Management", "Theme Manager", "Notification Center"]
     Component {
         id: systemToolsComponent
-        SystemToolsView { appName: window.appName }
+        SystemToolsView { appName: window.appName === "System Monitor" ? "Performance" : window.appName }
     }
     Component {
         id: productivityComponent

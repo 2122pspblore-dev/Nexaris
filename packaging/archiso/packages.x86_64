@@ -33,3 +33,6 @@ flatpak
 xorg-xwayland
 sudo
 git
+
+firefox
+pavucontrol
