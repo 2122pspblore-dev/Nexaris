@@ -1,0 +1,48 @@
+{
+  "hostname": "nexaris",
+  "kernels": ["linux"],
+  "packages": [
+    "linux-firmware",
+    "networkmanager",
+    "sudo",
+    "git",
+    "qt6-base",
+    "qt6-declarative",
+    "qt6-wayland",
+    "sddm",
+    "plasma-desktop",
+    "plasma-workspace",
+    "plasma-nm",
+    "plasma-pa",
+    "plasma-systemmonitor",
+    "systemsettings",
+    "spectacle",
+    "dolphin",
+    "konsole",
+    "ark",
+    "flatpak",
+    "xorg-xwayland",
+    "firefox",
+    "pipewire",
+    "pipewire-pulse",
+    "wireplumber",
+    "bluez",
+    "bluez-utils",
+    "blueman",
+    "upower",
+    "power-profiles-daemon",
+    "brightnessctl",
+    "pavucontrol",
+    "nm-connection-editor",
+    "polkit"
+  ],
+  "services": [
+    "NetworkManager",
+    "bluetooth",
+    "power-profiles-daemon",
+    "sddm"
+  ],
+  "custom_commands": [
+    "bash /run/nexaris-installer/postinstall.sh"
+  ]
+}
