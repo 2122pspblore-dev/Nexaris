@@ -14,8 +14,25 @@ install -Dm755 /root/nexaris-compat /usr/bin/nexaris-compat
 install -Dm644 /root/nexaris-update-check.service /usr/lib/systemd/system/nexaris-update-check.service
 install -Dm644 /root/nexaris-update-check.timer /usr/lib/systemd/system/nexaris-update-check.timer
 
+# Installer assets and launcher. The installer itself runs as root and delegates
+# disk selection/partitioning to Archinstall's guided workflow.
+install -Dm755 /root/nexaris-installer /usr/bin/nexaris-installer
+install -Dm755 /root/nexaris-postinstall.sh /usr/share/nexaris/nexaris-postinstall.sh
+install -Dm644 /root/nexaris-archinstall.json /usr/share/nexaris/archinstall.json
+install -Dm644 /root/nexaris-installer.desktop /usr/share/applications/nexaris-installer.desktop
+
 useradd --create-home --groups wheel,audio,video,storage,optical --shell /bin/bash nexaris
 passwd --delete nexaris
+
+# The live account is temporary and the image is ephemeral. This NOPASSWD rule
+# is deliberately added only to the live ISO; Archinstall creates normal
+# password-protected users on the installed system.
+install -d -m 0750 /etc/sudoers.d
+cat > /etc/sudoers.d/10-nexaris-live <<'EOF'
+nexaris ALL=(ALL:ALL) NOPASSWD: ALL
+EOF
+chmod 0440 /etc/sudoers.d/10-nexaris-live
+visudo -cf /etc/sudoers.d/10-nexaris-live
 
 install -d -m755 /etc/sddm.conf.d
 install -d -m755 /usr/share/wayland-sessions
@@ -56,4 +73,4 @@ systemctl enable power-profiles-daemon.service
 systemctl enable sddm.service
 systemctl enable nexaris-update-check.timer
 
-rm -f /root/nexaris-shell /root/nexaris-start-shell /root/nexaris-update /root/nexaris-compat /root/nexaris-update-check.service /root/nexaris-update-check.timer
+rm -f /root/nexaris-shell /root/nexaris-start-shell /root/nexaris-update /root/nexaris-compat /root/nexaris-update-check.service /root/nexaris-update-check.timer /root/nexaris-installer /root/nexaris-postinstall.sh /root/nexaris-archinstall.json /root/nexaris-installer.desktop
