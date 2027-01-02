@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+if [[ "${EUID}" -ne 0 ]]; then
+  if command -v sudo >/dev/null 2>&1; then
+    exec sudo -- "$0" "$@"
+  fi
+  echo "Nexaris Installer must run as root. No sudo command is available." >&2
+  exit 1
+fi
+
+if [[ ! -r /etc/arch-release || ! -d /run/archiso ]]; then
+  echo "This installer must be launched from the Nexaris live ISO." >&2
+  exit 1
+fi
+command -v archinstall >/dev/null 2>&1 || {
+  echo "archinstall is missing from this ISO." >&2
+  exit 1
+}
+[[ -x /usr/bin/nexaris-shell ]] || {
+  echo "The Nexaris desktop binary is missing." >&2
+  exit 1
+}
+[[ -x /usr/bin/nexaris-start-shell ]] || {
+  echo "The Nexaris shell launcher is missing." >&2
+  exit 1
+}
+
+WORK=/run/nexaris-installer
+install -d -m 0755 "$WORK"
+trap 'rm -rf "$WORK"' EXIT
+install -m 0755 /usr/bin/nexaris-shell "$WORK/nexaris-shell"
+install -m 0755 /usr/bin/nexaris-start-shell "$WORK/nexaris-start-shell"
+install -m 0755 /usr/share/nexaris/nexaris-postinstall.sh "$WORK/postinstall.sh"
+install -m 0644 /usr/share/nexaris/archinstall.json "$WORK/archinstall.json"
+
+cat <<'EOF'
+NEXARIS INSTALLER
+
+This installs Nexaris onto a disk you select in Archinstall.
+It does not choose a disk automatically.
+
+IMPORTANT:
+- Back up files on the target disk first.
+- In Archinstall, select ONLY the 128 GB SSD.
+- Do not select your Windows drive.
+- Review the disk and partition summary before confirming.
+- If you cannot positively identify the 128 GB SSD, cancel.
+
+The installer will configure the Nexaris desktop after the base system.
+EOF
+
+read -r -p "Press Enter to open the guided disk installer, or Ctrl+C to cancel. "
+archinstall --config "$WORK/archinstall.json"
