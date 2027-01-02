@@ -3,6 +3,7 @@ base
 linux
 linux-firmware
 archlinux-keyring
+archinstall
 networkmanager
 nm-connection-editor
 bluez
