@@ -3,24 +3,12 @@ set -Eeuo pipefail
 
 # This script runs as root inside the Archiso image root.
 install -Dm755 /root/nexaris-shell /usr/bin/nexaris-shell
-cat > /usr/bin/nexaris-start-shell <<'EOF'
-#!/usr/bin/env bash
-set -Eeuo pipefail
-# Keep KWin as compositor/window manager, but replace Plasma's desktop layer.
-for _attempt in {1..30}; do
-    pgrep -x plasmashell >/dev/null 2>&1 && break
-    sleep 1
-done
-if pgrep -x plasmashell >/dev/null 2>&1; then
-    pkill -TERM -x plasmashell || true
-    for _attempt in {1..10}; do
-        pgrep -x plasmashell >/dev/null 2>&1 || break
-        sleep 0.2
-    done
-fi
-exec /usr/bin/nexaris-shell
+cat > /etc/nexaris-release <<'EOF'
+NAME=Nexaris
+ID=nexaris
+VERSION_ID=0.2-preview
 EOF
-chmod 755 /usr/bin/nexaris-start-shell
+install -Dm755 /root/nexaris-start-shell /usr/bin/nexaris-start-shell
 install -Dm755 /root/nexaris-update /usr/bin/nexaris-update
 install -Dm755 /root/nexaris-compat /usr/bin/nexaris-compat
 install -Dm644 /root/nexaris-update-check.service /usr/lib/systemd/system/nexaris-update-check.service
@@ -68,4 +56,4 @@ systemctl enable power-profiles-daemon.service
 systemctl enable sddm.service
 systemctl enable nexaris-update-check.timer
 
-rm -f /root/nexaris-shell /root/nexaris-update /root/nexaris-compat /root/nexaris-update-check.service /root/nexaris-update-check.timer
+rm -f /root/nexaris-shell /root/nexaris-start-shell /root/nexaris-update /root/nexaris-compat /root/nexaris-update-check.service /root/nexaris-update-check.timer

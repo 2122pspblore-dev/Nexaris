@@ -1,0 +1,62 @@
+name: Nexaris manual update package
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-update:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Nexaris
+        uses: actions/checkout@v4
+
+      - name: Build update archive in Arch Linux
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.2.0-dev.${GITHUB_RUN_NUMBER}.${GITHUB_SHA:0:7}"
+          fi
+          mkdir -p out
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            -e NEXARIS_VERSION="$VERSION" \
+            archlinux:latest bash -euc '
+              pacman -Sy --noconfirm archlinux-keyring
+              pacman -Syu --noconfirm
+              pacman -S --noconfirm --needed cmake ninja gcc qt6-base qt6-declarative qt6-wayland
+              chmod +x packaging/update/build-package.sh
+              packaging/update/build-package.sh
+            '
+
+      - name: Upload update package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nexaris-Manual-Update
+          path: |
+            out/update-package/Nexaris-Update-*.tar.gz
+            out/update-package/Nexaris-Update-*.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Attach update package to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/update-package/Nexaris-Update-*.tar.gz
+            out/update-package/Nexaris-Update-*.tar.gz.sha256
+          fail_on_unmatched_files: true
